@@ -1,7 +1,8 @@
 # pdf-generator
 
-Converts an HTML file, along with the CSS, images, and fonts it links to, into a PDF using
+Converts single-file HTML documents (HTML with its CSS in a `<style>` block) into PDFs using
 [iText pdfHTML](https://itextpdf.com/products/convert-html-css-to-pdf-pdfhtml) (Maven artifact `com.itextpdf:html2pdf`).
+Images and fonts come from an `assets` folder next to the HTML files.
 
 | Component | Version |
 |-----------|---------|
@@ -10,73 +11,112 @@ Converts an HTML file, along with the CSS, images, and fonts it links to, into a
 | iText Core | 9.8.1 (security patch, pinned over the 9.8.0 that pdfHTML 6.3.4 declares) |
 | Maven | 3.10.2 (included as the Maven Wrapper, `mvnw`) |
 
+## Folder layout for your documents
+
+```
+samples/
+    invoice.html                        one file: HTML + CSS in <style>
+    kvb_retail_honour_end_page.html
+    assets/
+        fonts/                          .ttf/.otf files, loaded automatically
+            ARIAL.TTF
+            ARIALBD.TTF
+        images/
+            kvb_individual/...
+            jana_individual/...
+            logo.svg
+output/                                 generated PDFs (not tracked by git)
+```
+
+Add a new document by putting its `.html` file in `samples/` and its images and fonts under `samples/assets/`.
+
 ## Requirements
 
 - JDK 21 or newer on `PATH` (`java -version`).
 - You don't need to install Maven yourself: `mvnw.cmd` (Windows) or `./mvnw` (macOS/Linux) downloads it on first use.
 
-## Build
+## Build (once, and again after changing Java code)
 
 ```powershell
 .\mvnw.cmd package
 ```
 
-This compiles the code, runs the tests, and creates `target/pdf-generator.jar`, a single jar that
-includes all dependencies.
+This compiles the code, runs the tests, and creates `target\pdf-generator.jar`, a single jar that
+includes all dependencies. Editing HTML, CSS, images or fonts doesn't need a rebuild.
 
 ## Convert an HTML file
 
 ```powershell
-# Writes samples\invoice.pdf next to the HTML file
-java -jar target\pdf-generator.jar samples\invoice.html
+# Writes output\kvb_retail_honour_end_page.pdf
+java -jar target\pdf-generator.jar samples\kvb_retail_honour_end_page.html
+start output\kvb_retail_honour_end_page.pdf
 
 # Or choose the output path
-java -jar target\pdf-generator.jar C:\path\to\page.html C:\path\to\output\page.pdf
+java -jar target\pdf-generator.jar samples\invoice.html D:\somewhere\invoice.pdf
 ```
 
 Exit codes: `0` success, `1` conversion failed, `2` wrong arguments.
 
-## Use it from Java code
+## Referencing images and fonts in the HTML
 
-```java
-new HtmlToPdfConverter().convert(Path.of("page.html"), Path.of("page.pdf"));
+Paths are relative to the HTML file's folder:
+
+```html
+<img src="assets/images/kvb_individual/signature.jpg" alt="Signature">
 ```
 
-The core of it is a single iText call ([`HtmlToPdfConverter.java`](src/main/java/com/example/pdfgenerator/HtmlToPdfConverter.java)):
+**Fonts:** every `.ttf`/`.otf` file in `assets/fonts` is registered automatically, so you can write
+`font-family: "Arial"` without an `@font-face` rule. iText picks the bold or italic file based on
+`font-weight`/`font-style`. Each style needs its own file. For example, italic Arial needs `ARIALI.TTF`; without
+it, italic text prints upright. An `@font-face` rule also works if you want the HTML to show the same font
+when you open it in a browser:
 
-```java
-ConverterProperties properties = new ConverterProperties();
-properties.setBaseUri(htmlFolder.toUri().toString()); // where relative links are resolved from
-HtmlConverter.convertToPdf(htmlFile, pdfFile, properties);
+```css
+@font-face {
+    font-family: "Arial";
+    src: url('assets/fonts/ARIAL.TTF') format('truetype');
+}
 ```
+
+**Paths that don't work:** iText can't load `classpath:/static/...` paths (that is a Spring Boot feature).
+Use `assets/...` instead. Fonts downloaded from a website (`url('https://...')`) slow down every conversion
+and fail without internet, so keep them in `assets/fonts`.
 
 ## Writing HTML that converts well
 
-pdfHTML is a layout engine of its own. It doesn't run a browser, so keep these points in mind:
+pdfHTML has its own layout engine and doesn't run a browser, so keep these points in mind:
 
-- **Relative paths** (`<link href="styles.css">`, `<img src="logo.png">`) are resolved against the HTML file's folder.
 - **JavaScript is not executed.** Content must already be in the HTML.
+- **Template placeholders are printed as-is.** `${customerName}` or `<#list>` (FreeMarker) appear in the PDF
+  as text. Fill them in before converting.
 - **Page setup uses CSS Paged Media:** `@page { size: A4; margin: 20mm; }`, page numbers with
   `counter(page)` / `counter(pages)` in `@bottom-right { ... }`, and page breaks with `page-break-before: always`.
-  See [`samples/styles.css`](samples/styles.css).
-- **Fonts:** the built-in fonts are Helvetica, Times, and Courier, plus fonts bundled with pdfHTML (used
-  as fallback for characters such as `₹`). For other fonts, add an `@font-face` rule that points to a local
-  `.ttf`/`.otf` file.
+  See the `<style>` block in [`samples/invoice.html`](samples/invoice.html).
 - **Supported CSS:** most of CSS 2.1 and common CSS3, including flexbox and grid. iText keeps a list of
   [supported and unsupported features](https://kb.itextpdf.com/itext/what-features-are-supported-or-unsupported-in-pdfh).
-- **Problems show up as warnings** in the console, for example an image that can't be found. You can set the
-  log level in [`src/main/resources/simplelogger.properties`](src/main/resources/simplelogger.properties).
+- **Problems show up in the console**, for example `ERROR ResourceResolver - Unable to load image ...` names the
+  path it couldn't find. You can set the log level in
+  [`src/main/resources/simplelogger.properties`](src/main/resources/simplelogger.properties).
+
+## Use it from Java code
+
+```java
+new HtmlToPdfConverter().convert(Path.of("samples/invoice.html"), Path.of("output/invoice.pdf"));
+```
+
+See [`HtmlToPdfConverter.java`](src/main/java/com/example/pdfgenerator/HtmlToPdfConverter.java).
 
 ## Project layout
 
 ```
-pom.xml                                   Maven build: dependencies and the runnable-jar setup
+pom.xml                                     Maven build: dependencies and the runnable-jar setup
 src/main/java/com/example/pdfgenerator/
-    App.java                              Command-line entry point
-    HtmlToPdfConverter.java               HTML -> PDF conversion with iText pdfHTML
+    App.java                                Command-line entry point
+    HtmlToPdfConverter.java                 HTML -> PDF conversion with iText pdfHTML
 src/main/resources/simplelogger.properties  Log level for iText messages
-src/test/java/...                         Tests that convert HTML and read the PDF back
-samples/                                  Example invoice (HTML + CSS + SVG logo)
+src/test/java/...                           Tests that convert HTML and read the PDF back
+samples/                                    Your HTML documents and their assets folder
+output/                                     Generated PDFs
 ```
 
 ## Notes

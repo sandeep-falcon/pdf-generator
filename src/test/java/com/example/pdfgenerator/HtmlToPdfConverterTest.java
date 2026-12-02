@@ -1,7 +1,9 @@
 package com.example.pdfgenerator;
 
+import com.itextpdf.kernel.pdf.PdfDictionary;
 import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfName;
+import com.itextpdf.kernel.pdf.PdfPage;
 import com.itextpdf.kernel.pdf.PdfReader;
 import com.itextpdf.kernel.pdf.canvas.parser.PdfTextExtractor;
 import org.junit.jupiter.api.Test;
@@ -11,6 +13,8 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -18,6 +22,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class HtmlToPdfConverterTest {
+
+    // Maven runs tests from the project root, where the samples folder lives.
+    private static final Path SAMPLES = Path.of("samples");
 
     private final HtmlToPdfConverter converter = new HtmlToPdfConverter();
 
@@ -41,22 +48,39 @@ class HtmlToPdfConverterTest {
     }
 
     @Test
-    void convertsBundledSampleWithLinkedCssAndImage() throws IOException {
-        // Maven runs tests from the project root, where the samples folder lives.
-        Path html = Path.of("samples", "invoice.html");
+    void convertsSingleFileSampleWithAssetsFolder() throws IOException {
         Path pdf = tempDir.resolve("invoice.pdf");
+
+        converter.convert(SAMPLES.resolve("invoice.html"), pdf);
+
+        try (PdfDocument doc = new PdfDocument(new PdfReader(pdf.toFile()))) {
+            PdfPage page = doc.getPage(1);
+            String text = PdfTextExtractor.getTextFromPage(page);
+            assertTrue(text.contains("INVOICE"), text);
+            assertTrue(text.contains("7,292.40"), text);
+            // The footer comes from the @page rule in the <style> block.
+            assertTrue(text.contains("Page 1 of 1"), text);
+            // assets/images/logo.svg is embedded as an XObject, so relative image paths resolved.
+            assertFalse(page.getResources().getResourceNames(PdfName.XObject).isEmpty(),
+                    "Expected the logo image on page 1");
+            // The HTML has no @font-face rule; Arial comes from assets/fonts automatically.
+            assertTrue(fontNames(page).stream().anyMatch(n -> n.contains("Arial")), fontNames(page).toString());
+        }
+    }
+
+    @Test
+    void registersFontsFromAssetsFolderNextToTheHtml() throws IOException {
+        Path fonts = Files.createDirectories(tempDir.resolve(HtmlToPdfConverter.FONTS_DIR));
+        Files.copy(SAMPLES.resolve("assets/fonts/ARIALBD.TTF"), fonts.resolve("ARIALBD.TTF"));
+        Path html = tempDir.resolve("fonts.html");
+        Files.writeString(html, "<p style=\"font-family: Arial; font-weight: bold\">Bold Arial</p>");
+        Path pdf = tempDir.resolve("fonts.pdf");
 
         converter.convert(html, pdf);
 
         try (PdfDocument doc = new PdfDocument(new PdfReader(pdf.toFile()))) {
-            String text = PdfTextExtractor.getTextFromPage(doc.getPage(1));
-            assertTrue(text.contains("INVOICE"), text);
-            assertTrue(text.contains("7,292.40"), text);
-            // The footer text comes from the @page rule in styles.css, so this proves the CSS was loaded.
-            assertTrue(text.contains("Page 1 of 1"), text);
-            // logo.svg is embedded as an XObject, which proves relative image paths resolved.
-            assertFalse(doc.getPage(1).getResources().getResourceNames(PdfName.XObject).isEmpty(),
-                    "Expected the logo image on page 1");
+            List<String> names = fontNames(doc.getPage(1));
+            assertTrue(names.stream().anyMatch(n -> n.contains("Arial-Bold")), names.toString());
         }
     }
 
@@ -77,5 +101,17 @@ class HtmlToPdfConverterTest {
 
         assertThrows(IllegalArgumentException.class, () -> converter.convert(html, html));
         assertEquals("<p>keep me</p>", Files.readString(html));
+    }
+
+    /** Base font names used directly on a page, e.g. "ABCDEF+Arial-BoldMT". */
+    private static List<String> fontNames(PdfPage page) {
+        List<String> names = new ArrayList<>();
+        PdfDictionary fonts = page.getResources().getResource(PdfName.Font);
+        if (fonts != null) {
+            for (PdfName key : fonts.keySet()) {
+                names.add(fonts.getAsDictionary(key).getAsName(PdfName.BaseFont).getValue());
+            }
+        }
+        return names;
     }
 }

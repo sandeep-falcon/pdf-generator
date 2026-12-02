@@ -10,9 +10,12 @@ import java.nio.file.Path;
  * java -jar target/pdf-generator.jar &lt;input.html&gt; [output.pdf]
  * </pre>
  *
- * When {@code output.pdf} is omitted, the PDF is written next to the HTML file with the same name.
+ * When {@code output.pdf} is omitted, the PDF is written to {@code output/<same name>.pdf} in the
+ * current folder.
  */
 public final class App {
+
+    static final Path DEFAULT_OUTPUT_DIR = Path.of("output");
 
     private static final int OK = 0;
     private static final int CONVERSION_FAILED = 1;
@@ -22,10 +25,10 @@ public final class App {
     }
 
     public static void main(String[] args) {
-        System.exit(run(args));
+        System.exit(run(args, DEFAULT_OUTPUT_DIR));
     }
 
-    static int run(String[] args) {
+    static int run(String[] args, Path defaultOutputDir) {
         if (args.length == 1 && (args[0].equals("-h") || args[0].equals("--help"))) {
             printUsage();
             return OK;
@@ -36,7 +39,7 @@ public final class App {
         }
 
         Path input = Path.of(args[0]);
-        Path output = args.length == 2 ? Path.of(args[1]) : defaultOutputFor(input);
+        Path output = args.length == 2 ? Path.of(args[1]) : defaultOutputFor(input, defaultOutputDir);
 
         try {
             new HtmlToPdfConverter().convert(input, output);
@@ -48,19 +51,20 @@ public final class App {
         return OK;
     }
 
-    /** Returns {@code <same folder>/<same name>.pdf} for the given HTML file. */
-    static Path defaultOutputFor(Path htmlFile) {
+    /** Returns {@code <outputDir>/<same name>.pdf} for the given HTML file. */
+    static Path defaultOutputFor(Path htmlFile, Path outputDir) {
         String name = htmlFile.getFileName().toString();
         int dot = name.lastIndexOf('.');
         String baseName = dot > 0 ? name.substring(0, dot) : name;
-        return htmlFile.resolveSibling(baseName + ".pdf");
+        return outputDir.resolve(baseName + ".pdf");
     }
 
     private static void printUsage() {
         System.out.println("""
                 Usage: java -jar pdf-generator.jar <input.html> [output.pdf]
 
-                Converts an HTML file (and the CSS/images it links to) into a PDF.
-                If output.pdf is omitted, the PDF is written next to the HTML file.""");
+                Converts a single-file HTML document into a PDF. Images and fonts are loaded
+                from the assets folder next to the HTML file.
+                If output.pdf is omitted, the PDF is written to output\\<name>.pdf.""");
     }
 }

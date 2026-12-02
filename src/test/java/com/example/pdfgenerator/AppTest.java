@@ -16,24 +16,26 @@ class AppTest {
     Path tempDir;
 
     @Test
-    void defaultOutputIsSameNameWithPdfExtension() {
-        assertEquals(Path.of("docs", "report.pdf"), App.defaultOutputFor(Path.of("docs", "report.html")));
-        assertEquals(Path.of("page.pdf"), App.defaultOutputFor(Path.of("page.htm")));
-        assertEquals(Path.of("README.pdf"), App.defaultOutputFor(Path.of("README")));
+    void defaultOutputIsSameNameWithPdfExtensionInOutputFolder() {
+        Path out = Path.of("output");
+        assertEquals(out.resolve("report.pdf"), App.defaultOutputFor(Path.of("docs", "report.html"), out));
+        assertEquals(out.resolve("page.pdf"), App.defaultOutputFor(Path.of("page.htm"), out));
+        assertEquals(out.resolve("README.pdf"), App.defaultOutputFor(Path.of("README"), out));
     }
 
     @Test
-    void writesPdfNextToInputWhenOutputIsOmitted() throws IOException {
+    void writesPdfToOutputFolderWhenOutputIsOmitted() throws IOException {
         Path html = tempDir.resolve("note.html");
         Files.writeString(html, "<p>note</p>");
+        Path outputDir = tempDir.resolve("output");
 
-        assertEquals(0, App.run(new String[] {html.toString()}));
-        assertTrue(Files.size(tempDir.resolve("note.pdf")) > 0);
+        assertEquals(0, App.run(new String[] {html.toString()}, outputDir));
+        assertTrue(Files.size(outputDir.resolve("note.pdf")) > 0);
     }
 
     @Test
     void returnsErrorCodesForBadInput() {
-        assertEquals(2, App.run(new String[0]));
-        assertEquals(1, App.run(new String[] {tempDir.resolve("missing.html").toString()}));
+        assertEquals(2, App.run(new String[0], tempDir));
+        assertEquals(1, App.run(new String[] {tempDir.resolve("missing.html").toString()}, tempDir));
     }
 }

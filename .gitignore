@@ -2,6 +2,7 @@
 target/
 
 # Generated PDFs
+output/
 *.pdf
 
 # IDE files
