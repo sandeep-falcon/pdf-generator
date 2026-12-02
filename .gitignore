@@ -1,0 +1,12 @@
+# Maven build output
+target/
+
+# Generated PDFs
+*.pdf
+
+# IDE files
+.idea/
+*.iml
+.classpath
+.project
+.settings/

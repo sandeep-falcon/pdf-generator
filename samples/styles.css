@@ -1,0 +1,103 @@
+/* Page setup for the PDF: paper size, margins, and a footer with page numbers.
+   pdfHTML supports CSS Paged Media (@page and its margin boxes). */
+@page {
+    size: A4;
+    margin: 20mm 15mm 25mm 15mm;
+
+    @bottom-right {
+        content: "Page " counter(page) " of " counter(pages);
+        /* Margin boxes do not inherit styles from <body>, so set the font here too. */
+        font-family: Helvetica, Arial, sans-serif;
+        font-size: 9pt;
+        color: #777;
+    }
+}
+
+body {
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 10.5pt;
+    color: #222;
+}
+
+.header {
+    display: flex;
+    align-items: center;
+    border-bottom: 2px solid #1f4e79;
+    padding-bottom: 8px;
+    margin-bottom: 16px;
+}
+
+.logo {
+    width: 60px;
+    height: 60px;
+    margin-right: 12px;
+}
+
+.company h1 {
+    margin: 0;
+    font-size: 18pt;
+    color: #1f4e79;
+}
+
+.company p {
+    margin: 2px 0 0;
+    color: #555;
+}
+
+.meta {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 16px;
+}
+
+.meta h2 {
+    margin: 0 0 4px;
+    letter-spacing: 2px;
+    color: #1f4e79;
+}
+
+.bill-to h3 {
+    margin: 0 0 4px;
+    font-size: 11pt;
+}
+
+.items {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.items th {
+    background: #1f4e79;
+    color: #fff;
+    text-align: left;
+    padding: 6px 8px;
+}
+
+.items td {
+    padding: 6px 8px;
+    border-bottom: 1px solid #ddd;
+}
+
+.items tbody tr:nth-child(even) td {
+    background: #f3f6fa;
+}
+
+.items .num {
+    text-align: right;
+}
+
+.items tfoot td {
+    border-bottom: none;
+}
+
+.items tfoot .total td {
+    font-weight: bold;
+    font-size: 12pt;
+    border-top: 2px solid #1f4e79;
+}
+
+.note {
+    margin-top: 24px;
+    color: #555;
+    font-style: italic;
+}

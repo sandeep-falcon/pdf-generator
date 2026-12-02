@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Invoice INV-2026-001</title>
+    <!-- Relative path: resolved against this file's folder by the converter. -->
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="header">
+    <img class="logo" src="logo.svg" alt="Company logo">
+    <div class="company">
+        <h1>Acme Supplies Pvt. Ltd.</h1>
+        <p>42 MG Road, Bengaluru 560001<br>billing@acme.example</p>
+    </div>
+</header>
+
+<section class="meta">
+    <div>
+        <h2>INVOICE</h2>
+        <p><strong>Invoice no:</strong> INV-2026-001<br>
+            <strong>Date:</strong> 25 Nov 2026<br>
+            <strong>Due:</strong> 10 Dec 2026</p>
+    </div>
+    <div class="bill-to">
+        <h3>Bill to</h3>
+        <p>Sandeep Kumar<br>12 Park Street<br>Kolkata 700016</p>
+    </div>
+</section>
+
+<table class="items">
+    <thead>
+    <tr>
+        <th>#</th>
+        <th>Description</th>
+        <th class="num">Qty</th>
+        <th class="num">Unit price (₹)</th>
+        <th class="num">Amount (₹)</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr><td>1</td><td>A4 printing paper (500 sheets)</td><td class="num">10</td><td class="num">320.00</td><td class="num">3,200.00</td></tr>
+    <tr><td>2</td><td>Ball pens, blue (box of 50)</td><td class="num">4</td><td class="num">250.00</td><td class="num">1,000.00</td></tr>
+    <tr><td>3</td><td>Stapler, heavy duty</td><td class="num">2</td><td class="num">450.00</td><td class="num">900.00</td></tr>
+    <tr><td>4</td><td>Whiteboard markers (set of 4)</td><td class="num">6</td><td class="num">180.00</td><td class="num">1,080.00</td></tr>
+    </tbody>
+    <tfoot>
+    <tr><td colspan="4" class="num">Subtotal</td><td class="num">6,180.00</td></tr>
+    <tr><td colspan="4" class="num">GST (18%)</td><td class="num">1,112.40</td></tr>
+    <tr class="total"><td colspan="4" class="num">Total</td><td class="num">7,292.40</td></tr>
+    </tfoot>
+</table>
+
+<p class="note">Thank you for your business. Please pay by bank transfer within 15 days.</p>
+</body>
+</html>
