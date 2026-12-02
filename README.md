@@ -30,9 +30,58 @@ output/                                 generated PDFs (not tracked by git)
 
 Add a new document by putting its `.html` file in `samples/` and its images and fonts under `samples/assets/`.
 
+## Generate a PDF (one command)
+
+**1. Open a terminal and go to the project folder:**
+
+```powershell
+cd d:\LEARNING\pdf-generator
+```
+
+**2. Run the command with the document name:**
+
+```powershell
+.\pdf kvb_retail_honour_end_page
+```
+
+The PDF is created in `output\` and opens automatically.
+
+**Other ways to run it:**
+
+```powershell
+.\pdf kvb_retail_honour_end_page        # a file in samples\ (.html is optional)
+.\pdf samples\invoice.html              # or a path to any HTML file
+.\pdf invoice -NoOpen                   # don't open the PDF afterwards
+.\pdf                                   # usage, and the list of documents in samples\
+```
+
+The command takes care of every step:
+
+1. Finds the HTML file, either by name in `samples\` or by path.
+2. Finds Java 21+, even if the terminal was opened before Java was installed.
+3. Builds the converter if it's missing or the Java code changed. The first build takes a minute.
+4. Writes the PDF to `output\<name>.pdf`.
+5. Opens the PDF.
+
+**Common mistakes:**
+
+- **Typing `pdf` without `.\`:** in PowerShell you must type `.\pdf`. Without the `.\` prefix, PowerShell won't
+  run a file from the current folder.
+- **Running it from another folder:** if you're somewhere else, use the full path:
+  ```powershell
+  d:\LEARNING\pdf-generator\pdf.cmd kvb_retail_honour_end_page
+  ```
+- **Not knowing the document name:** run `.\pdf` on its own to see the list of documents in `samples\`.
+
+If the PDF is still open in a viewer that locks files (such as Adobe Reader), the command tells you to close it
+first. The logic lives in [`scripts/pdf.ps1`](scripts/pdf.ps1). [`pdf.cmd`](pdf.cmd) runs it, so it works even
+where PowerShell scripts are blocked.
+
+The sections below cover the manual steps the command runs for you.
+
 ## Requirements
 
-- JDK 21 or newer on `PATH` (`java -version`).
+- JDK 21 or newer (`java -version`).
 - You don't need to install Maven yourself: `mvnw.cmd` (Windows) or `./mvnw` (macOS/Linux) downloads it on first use.
 
 ## Build (once, and again after changing Java code)
@@ -109,6 +158,8 @@ See [`HtmlToPdfConverter.java`](src/main/java/com/example/pdfgenerator/HtmlToPdf
 ## Project layout
 
 ```
+pdf.cmd                                     One-step command: .\pdf <document>
+scripts/pdf.ps1                             What pdf.cmd runs
 pom.xml                                     Maven build: dependencies and the runnable-jar setup
 src/main/java/com/example/pdfgenerator/
     App.java                                Command-line entry point
