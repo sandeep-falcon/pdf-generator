@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="">
+<head>
+    <title></title>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8"/>
+    <style>
+        /* Common CSS Styling */
+        @font-face {
+            font-family: "Arial";
+            src: url('assets/fonts/ARIAL.TTF') format('truetype');
+            font-weight: normal;
+        }
+        @font-face {
+            font-family: "Arial";
+            src: url('assets/fonts/ARIALBD.TTF') format('truetype');
+            font-weight: bold;
+        }
+        #repeating-image-header {
+            position: running(imageHeader);
+            padding-top: 30px;
+        }
+        #repeating-image-header img {
+            max-width: 100%;
+            height: auto; /* This maintains the image's original aspect ratio */
+        }
+        @page  {
+            size: A4;
+            margin-top: 200px;
+            @top-center {
+                content: element(imageHeader);
+            }
+        }
+        body {
+            font-family: "Arial", sans-serif;
+            margin: 0 auto;
+            padding: 0;
+            width: 794px;
+        }
+        .page {
+            width: 100%;
+            page-break-before: always;
+        }
+        .brown-row {
+            background-color: #826464;
+        }
+        .yellow-row {
+            background-color: #FFFFF7;
+        }
+        .text-bold {
+            font-weight: bold;
+            /*font-weight: 600;*/
+        }
+        .centre-align-horizontal {
+            text-align: center;        /* Horizontal centering */
+        }
+
+        .page .banner-image-container {
+            position: relative;
+            display: block;
+            width: 100%;
+        }
+        .page .banner-image-container img {
+            width: 100%;
+        }
+        .page .banner-image-container .banner-image-date {
+            position: absolute;
+            bottom: 20px;
+            left: 450px;
+            /*right: -50px;*/
+            z-index: 2; /* ensure it's layered above the image */
+            color: #000;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 13px;
+            /*font-weight: 600;*/
+        }
+
+        /* CSS for main Page */
+        .page .statement_summary_container {
+            width: 100%;
+            height: 100%;
+            display: block;
+            font-size: 10px;
+        }
+
+        .page .statement_summary_container_2 {
+            width: 100%;
+            height: 100%;
+            display: block;
+            font-size: 10px;
+        }
+
+        .page .account_summary_container {
+            width: 100%;
+            height: 100%;
+            display: block;
+            font-size: 10px;
+        }
+
+        /* CSS for main Page payment summary */
+        .page .statement_summary_container .payment_details_container {
+            width: 44%;
+            display: inline-block;
+            padding-top: 10px;
+            margin-left: 40px;
+        }
+        .page .statement_summary_container .payment_details_container table {
+            width: 100%;
+            /*border: 1px solid #826464;*/
+            text-align: center;
+            border-collapse: collapse;
+        }
+        .page .statement_summary_container .payment_details_container td {
+            padding-top: 7px;
+            padding-bottom: 7px;
+        }
+        .page .transactions-container {
+            margin-top: 10px;
+        }
+
+        /* CSS for main Page address block */
+        .page .statement_summary_container .user_details_container {
+            width: 50%;
+            display: inline-block;
+            vertical-align: top;
+            padding-left: 20px;
+        }
+
+        /* CSS for main Page payment summary */
+        .page .statement_summary_container_2 .limits_container {
+            width: 49%;
+            display: inline-block;
+            padding-top: 10px;
+        }
+        .page .statement_summary_container_2 .limits_container table {
+            width: 100%;
+            /*border: 1px solid #826464;*/
+            text-align: center;
+            border-collapse: collapse;
+        }
+        .page .statement_summary_container_2 .limits_container td {
+            padding-top: 5px;
+            padding-bottom: 5px;
+        }
+
+        /* CSS for main Page account number container */
+        .page .statement_summary_container_2 .account_details_container {
+            width: 44%;
+            display: inline-block;
+            padding-top: 10px;
+            margin-left: 52px;
+        }
+        .page .statement_summary_container_2 .account_details_container .account_details {
+            border: 1px solid #826464;
+            border-radius: 10px;
+        }
+
+        /* CSS for main Page account summary table */
+        .page .account_summary_container .account_summary_table {
+            width: 100%;
+            border-collapse: collapse; /* Ensures clean borders */
+            font-size: 10px;
+        }
+        .page .account_summary_container .account_summary_table td {
+            border: 1px solid #826464;
+            padding: 5px 10px 5px 10px;
+            vertical-align: middle;    /* Vertical centering */
+        }
+
+
+        .page .transactions-container .transactions-table {
+            width: 100%;
+            border-collapse: collapse; /* Ensures clean borders */
+            font-size: 10px;
+        }
+        .page .transactions-container .transactions-table td,
+        .page .transactions-container .transactions-table th {
+            border: 2px solid #826464;
+            padding: 5px 10px 5px 10px;
+            /*text-align: center;        !* Horizontal centering *!*/
+            vertical-align: middle;    /* Vertical centering */
+        }
+        .page .transactions-container .transactions-table .centre-align {
+            text-align: center;        /* Horizontal centering */
+        }
+        .transactions-table tbody tr {
+            page-break-inside: avoid;
+        }
+
+        .page .statement-end-text{
+            /*display: flex;*/
+            justify-content: center;
+            font-size: 0.70em;
+        }
+
+        .list-table {
+            margin-top: 8px;
+            margin-bottom: 8px;
+            border: 1px solid black;
+            font-size: 0.7em;
+            border-collapse: collapse;
+            width: 100%;
+        }
+        .list-table td{
+            border: 1px solid black;
+            padding: 2px;
+        }
+        .list-table th {
+            text-align: center;
+            padding: 5px;
+            background-color: #836464;
+            border: 1px solid black;
+        }
+
+        .reward-list-table {
+            table-layout: fixed; /* required so widths divide equally */
+        }
+
+        .reward-list-table th,
+        .reward-list-table td {
+            width: 20%; /* 5 equal columns */
+        }
+        .static-info-list {
+            padding-left: 40px;
+            padding-right: 40px;
+        }
+
+        .page .static-info-container {
+            font-size: 0.75em;
+            border: 2px solid #826464;
+            border-radius: 15px;
+        }
+
+        .text-underline {
+            text-decoration: underline;
+        }
+
+        .company-letterhead {
+            position: relative;
+        }
+        .company-letterhead .company-letterhead-table {
+            width: 60%;
+        }
+        /* Final page: GST details (left) + signature and billing disputes (right) */
+        .gst-signature-row {
+            padding: 15px 30px;
+        }
+        .gst-details {
+            width: 55%;
+            display: inline-block;
+            vertical-align: top;
+            line-height: 1.6;
+        }
+        .signature {
+            width: 43%;
+            display: inline-block;
+            vertical-align: top;
+        }
+        .signature .signature-image {
+            text-align: center;
+        }
+        .signature img {
+            width: 160px;
+        }
+        .signature .discrenpency-intimation {
+            margin-top: 10px;
+        }
+
+    </style>
+</head>
+<body>
+<!-- Main Page -->
+<div class="page">
+
+    <!-- The div is repeated in every page via CSS -->
+    <div class="banner-image-container" id="repeating-image-header">
+        <img src="assets/images/kvb_individual/kvb_corporate_statement_banner.jpg" alt="Banner" />
+        <p class="banner-image-date">${currentDate}</p>
+    </div>
+
+    <div class="statement_summary_container">
+        <div class="user_details_container">
+            <p class="text-bold" style="font-size: 14px">CORPORATE CREDIT CARD STATEMENT</p>
+            <p class="text-bold">GSTIN for KVB Corporate Credit Card is 33AAACT3373J4ZA</p>
+            <p class="user_details">
+                ${customerName}<br/>
+                <b>CIF :</b> ${customerCif}<br/>
+                <b>EMAIL :</b> ${customerEmail}<br/>
+                ${customerAddress}<br/>
+                ${customerCity}<br/>
+                ${customerState}-${customerPinCode}<br/>
+            </p>
+        </div>
+        <div class="payment_details_container">
+            <table>
+                <tr>
+                    <td colspan="2" class="text-bold" style="font-size: 11px" >PAYMENT SUMMARY</td>
+                </tr>
+                <tr class="brown-row text-bold">
+                    <td>Statement Period</td>
+                    <td>Payment Due Date</td>
+                </tr>
+                <tr class="yellow-row">
+                    <td>${openingDate} to ${closingDate}</td>
+                    <td>${dueDate}</td>
+                </tr>
+                <tr class="brown-row text-bold">
+                    <td>Total Amount Due (Rs.)</td>
+                    <td>Minimum Amount Due (Rs.)</td>
+                </tr>
+                <tr class="yellow-row">
+                    <td>${totalAmountDue}</td>
+                    <td>${minAmountDue}</td>
+                </tr>
+            </table>
+        </div>
+    </div>
+
+    <div class="statement_summary_container_2">
+        <div class="limits_container">
+            <table>
+                <tr class="brown-row text-bold">
+                    <td>Total Credit Limits (Rs.)</td>
+                    <td>Total Cash Limit (Rs.)</td>
+                </tr>
+                <tr class="yellow-row">
+                    <td>${totalCreditLimit}</td>
+                    <td>${cashLimit}</td>
+                </tr>
+            </table>
+            <p><b>* cash limit availability is subject to the availability of total credit limit</b></p>
+            <p>Please examine the statement immediately. All contents of the statement will be deemed to be correct and accepted by you, unless you inform us of any discrepancies within 60 days from the date of statement.</p>
+        </div>
+        <div class="account_details_container">
+            <div>
+                <div class="account_details">
+                    <p class="centre-align-horizontal text-bold">Credit Card Account Number</p>
+                    <p class="centre-align-horizontal">${cardNumber}</p>
+                </div>
+                <p><b>Please make all cheques/drafts duly crossed, payable to The Karur Vysya Bank Corporate Credit Card No.</b> ${cardNumber} <b> and write your Name and Registered Mobile Number on the reverse of the Instrument.</b></p>
+            </div>
+        </div>
+    </div>
+
+    <div class="account_summary_container">
+        <table class="account_summary_table">
+            <tr>
+                <td colspan="4" class="centre-align-horizontal brown-row"><b>ACCOUNT SUMMARY (Rs.)</b></td>
+            </tr>
+            <tr>
+                <td class="centre-align-horizontal yellow-row"><b>Opening Balance</b></td>
+                <td class="centre-align-horizontal yellow-row"><b>Purchase & other charges</b></td>
+                <td class="centre-align-horizontal yellow-row"><b>Payment & other credits</b></td>
+                <td class="centre-align-horizontal yellow-row"><b>Net Outstanding Balance</b></td>
+            </tr>
+            <tr>
+                <td class="centre-align-horizontal yellow-row">${openingBalance}</td>
+                <td class="centre-align-horizontal yellow-row">${purchases}</td>
+                <td class="centre-align-horizontal yellow-row">${payments}</td>
+                <td class="centre-align-horizontal yellow-row">${closingBalance}</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="transactions-container">
+        <table class="transactions-table">
+            <colgroup>
+                <col style="width: 15%">
+                <col style="width: 65%">
+                <col style="width: 10%">
+                <col style="width: 10%">
+            </colgroup>
+
+            <thead>
+            <tr>
+                <td colspan="4" class="centre-align" style="background-color: #826464"><b>TRANSACTION DETAILS</b></td>
+            </tr>
+            <tr>
+                <td rowspan="2" class="centre-align"><b>Date</b></td>
+                <td rowspan="2" class="centre-align"><b>Transaction Particulars</b></td>
+                <td colspan="2" class="centre-align" style="padding-top: 2px; padding-bottom: 2px"><b>Amount</b></td>
+            </tr>
+            <tr>
+                <td class="centre-align" style="padding-top: 2px; padding-bottom: 2px"><b>Debit</b></td>
+                <td class="centre-align" style="padding-top: 2px; padding-bottom: 2px"><b>Credit</b></td>
+            </tr>
+            </thead>
+            <tbody>
+            <#list transactionList as txn>
+                <#if txn.date??>
+                    <tr>
+                        <td>${txn.date}</td>
+                        <td>${txn.description}</td>
+                        <#if txn.transactionType?upper_case == "DEBIT">
+                            <td>${txn.amount}</td>
+                            <td></td>
+                        <#elseif txn.transactionType?upper_case == "CREDIT">
+                            <td></td>
+                            <td>${txn.amount}</td>
+                        <#else>
+                            <td></td>
+                            <td></td>
+                        </#if>
+                    </tr>
+                <#else>
+                    <tr>
+                        <td colspan="4" class="centre-align"><b>${txn.cardId}</b></td>
+                    </tr>
+                </#if>
+            </#list>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Final Page 1/2 -->
+<div class="page">
+    <div class="statement-end-text centre-align-horizontal"><strong>*End of the Statement*</strong></div>
+
+    <div class="header-tables-container">
+        <table class="list-table">
+            <tr>
+                <th colspan="2">NOMINEE DETAILS</th>
+            </tr>
+            <tr>
+                <td><b>Name:</b>${nomineeName}</td>
+                <td><b>Relationship:</b>${nomineeRelationship}</td>
+            </tr>
+        </table>
+        <table class="list-table reward-list-table">
+            <tr>
+                <th colspan="5">REWARD POINTS</th>
+            </tr>
+            <tr>
+                <td><b>Opening Balance</b></td>
+                <td><b>Earned</b></td>
+                <td><b>Redeemed</b></td>
+                <td><b>Closing Balance</b></td>
+                <td><b>Lapse In 30 Days</b></td>
+            </tr>
+            <tr>
+                <td>${rewardOpeningBalance}</td>
+                <td>${rewardEarned}</td>
+                <td>${rewardRedeemed}</td>
+                <td>${rewardClosingBalance}</td>
+                <td>${rewardExpireNext30Days}</td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="static-info-container">
+        <ul class="static-info-list">
+            <li>
+                Cardholders to exercise due caution and refrain from making payments through modes other than those authorized by Bank
+            </li>
+            <li>
+                <span class="text-underline">To make credit card bill payment</span> using 16-digit virtual number which will be a combination of "91 + 10-digit mobile number associated with the card + last 4 digit of the actual credit card number" and "IFSC – KVBL0001907" for accepting credit card payments.
+            </li>
+            <li>
+                <span class="text-underline">Through Dlite APP:-</span> Credit Cards &rarr; Pay Bill &rarr; Select Payment Amount &rarr; Select Payment Option &rarr; Submit
+            </li>
+            <li>
+                <span class="text-underline">Through Internet banking:-</span> Credit Cards → Submit → Request → Card payment
+            </li>
+            <li>
+                <span class="text-underline">Through IMPS/NEFT/RTGS:</span> From accounts with other banks, enter 16 Digit Card number and IFSC Code: KVBL0001907
+            </li>
+            <li>
+                By way of Cash/Cheque visit nearest KVB branch
+            </li>
+            <li>
+                Opt for auto debit from your KVB account for MAD/TAD
+            </li>
+            <li>
+                For Card Hotlist/Blocking - When a card is lost or stolen or damaged, the same should be blocked immediately and reissued. Request to block & reissue of card can be made through following channels:
+                <ul>
+                    <li>Mobile Banking (Dlite)/ Net Banking: Credit Cards → My Cards → Freeze Card/Block Card → Select Reason (Lost/Stolen/Damaged/Fraudulent) → Submit</li>
+                    <li>Tollfree Number: 1800-419-6500 (Toll free, only on bank working days 9:00 AM-7:00 PM) and follow IVR instructions</li>
+                    <li>E-mail: <span >creditcardsupport@kvb.bank.in</span></li>
+                </ul>
+            </li>
+            <li>
+                For any query/Card Hotlist/Blocking, feel free to contact us on <span>creditcardsupport@kvb.bank.in</span> or call us at 1800-419-6500 (Toll free)
+            </li>
+            <li>
+                All correspondence regarding your credit card will be sent to your registered email ID and mobile number.
+            </li>
+            <li>
+                Please pay your credit card outstanding amount before the due date for payment to avoid penal fees and interest charged. Paying only 'the minimum amount due' - "Making only the minimum payment every month would result in the repayment stretching over months / years with consequential compounded interest payment on your outstanding balance"
+            </li>
+            <li>
+                In the event of non-payment / short payment of the Minimum Amount Due for more than two successive months or 60 days whichever is earlier, on your EMI/Balance Transfer shall be closed on 61st day and the principal outstanding along with the outstanding interest accrued till the date of such closure shall be debited to the Credit Card Account and appear in the subsequent monthly statement. KVB Credit Card shall be entitled to demand immediate repayment of such consolidated outstanding amounts. As a part of the Credit Card Account, this balance will now attract all the charges including finance charges at the credit card rate of interest, over-limit charges in the event account balance post transfer of loan outstanding if any exceeds the Credit Card limit as mentioned in the cardholders
+            </li>
+            <li>
+                Credit information companies (CICs) are approved by Reserve Bank of India to facilitate an effective and informed credit risk assessment, Bank reserve the rights to include the customer name in the list of defaulters and share the conduct of your credit card account with CICs and statutory bodies in accordance with CIC (Regulation) Act 2005.
+            </li>
+            <li>
+                Please visit our website for further updated and most important terms and conditions (MITC) <span>www.kvb.bank.in</span> → <span>Personal</span> → <span>Cards</span> → <span>Credit Cards</span> → <span> KVB Credit Card</span>
+            </li>
+            <li>
+                <b>Finance charges:</b>
+                <ul>
+                    <li>Late Payment Charges
+                        <br>
+                        <table class="list-table">
+                            <tr>
+                                <th colspan="2">Late Payment Charges</th>
+                            </tr>
+                            <tr>
+                                <th>Total Amount Due</th>
+                                <th>Charges</th>
+                            </tr>
+                            <tr>
+                                <td>Less than 200</td>
+                                <td>Nil</td>
+                            </tr>
+                            <tr>
+                                <td>200-500</td>
+                                <td rowspan="5">Rs.500/-</td>
+                            </tr>
+                            <tr>
+                                <td>501-2500</td>
+                            </tr>
+                            <tr>
+                                <td>2501-10000</td>
+                            </tr>
+                            <tr>
+                                <td>10001-25000</td>
+                            </tr>
+                            <tr>
+                                <td>25001 and above</td>
+                            </tr>
+                        </table>
+                    </li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<!-- Final Page 2/2 -->
+<div class="page">
+    <div class="static-info-container">
+        <ul class="static-info-list">
+            <li>Interest Charges
+                <br>
+                <table class="list-table" style='border-collapse: collapse;border: 1px solid black;'>
+                    <tr>
+                        <th>Karur Vysya Bank Ltd.
+                            <br>
+                            Card Variant</th>
+                        <th colspan="2">Overdue Interest on Extended Credit</th>
+                        <th colspan="2">Interest on Cash Advances</th>
+                    </tr>
+                    <tr>
+                        <th></th>
+                        <th>Monthly Rate</th>
+                        <th>Annual Rate</th>
+                        <th>Monthly Rate</th>
+                        <th>Annual Rate</th>
+                    </tr>
+                    <tr>
+                        <td><strong>Corp - Visa Signature</strong></td>
+                        <td>2.95%</td>
+                        <td>35.40%</td>
+                        <td>2.95%</td>
+                        <td>35.40%</td>
+                    </tr>
+                </table>
+            </li>
+            <table class="list-table" style='border-collapse: collapse;border: 1px solid black'>
+                <tr>
+                    <th>Daily rate of interest = (2.95%)*12/365 = 0.09698%</th>
+                </tr>
+                <tr>
+                    <td>Purchase on 5 Oct 2019</td>
+                    <td>Rs.2,000/-</td>
+                </tr>
+                <tr>
+                    <td>Total Amount Due for Statement Dated 10th October 2019</td>
+                    <td>Rs.2,000/-</td>
+                </tr>
+                <tr>
+                    <td>Minimum Amount Due on statement dated 10th October 2019</td>
+                    <td>Rs.100/-</td>
+                </tr>
+                <tr>
+                    <td>Payment Due Date 25th October 2019</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td>Purchase on 20th October 2019</td>
+                    <td>Rs.1000/-</td>
+                </tr>
+                <tr>
+                    <td>Payment on 4th November 2019</td>
+                    <td>Rs.1,000/-</td>
+                </tr>
+                <tr>
+                    <td>On statement Dated 10th Nov 2019, following interest charges will be levied.</td>
+                    <td></td>
+                </tr>
+                <tr>
+                    <td>a) Interest on Rs.2,000/- for 30 days (from October 5th to November 3rd)</td>
+                    <td>58.19</td>
+                </tr>
+                <tr>
+                    <td>b) Interest on Rs.1,000/ for 7 days (From November 4th to November 10th)</td>
+                    <td>7.48</td>
+                </tr>
+                <tr>
+                    <td>c) Interest on Rs.1,000/- for 22 days (From October 20th to November 10th)</td>
+                    <td>21.33</td>
+                </tr>
+                <tr>
+                    <td>Total interest charged in the statement dated 10th November </td>
+                    <td>87.00</td>
+                </tr>
+            </table>
+            <br>
+            <li><strong>Interest Free Period:</strong><br>
+                <p>Interest free period from the start of the billing cycle date shall not exceed 45 Days. Payment Due Date on your Card can be 15 days after the Statement Date (Please check your statement for your exact Payment Due Date). Therefore free credit period can range from 15-45 days.</p>
+            </li>
+            <li><strong>Illustrative Example for Interest Free Period Calculation:</strong> <br>
+                <p>
+                    For a statement for the period 11th February to 10th March the payment due date is 25th March. Assuming you have paid your previous month's dues in full, the interest free period would be:
+                    <br>
+                    For the purchase dated 12th February, interest free  period is from 12th February to 25th March i.e.,  42 days and for any purchases on 2nd March, interest free  period is from 2nd March to 25th March = 24 days.
+                    <br>
+                    Thus, the interest free period can vary depending upon the date of purchase. However, if the Total Amount Due is not paid by the payment due date, then there will be no interest free period.  For cash advances, interest is charged from the date of the transaction until the date of payment.
+                </p>
+            </li>
+            <li>Purchase transactions can be converted to EMI transactions through following modes
+                <table class="list-table" style='border-collapse: collapse;border: 1px solid black; font-size: 0.8em'>
+                    <tr>
+                        <th>Channel</th>
+                        <th>Workflow/Contact details</th>
+                    </tr>
+                    <tr>
+                        <td style="text-align:center"><b>Mobile Banking</b> </td>
+                        <td>Credit Cards -> Transaction (view all) -> Convert to EMI -> Eligible EMI transaction will be shown for conversion -> Convert to EMI</td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:center"><b>Net Banking</b></td>
+                        <td><span>Credit Cards -> Transaction (view all) -> Convert to EMI -> Eligible EMI transaction will be shown for conversion -> Convert to EMI</span></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:center"><b>Helpline Number</b></td>
+                        <td><span>Call the following helpline numbers between 10 AM to 7 PM on working days to block the card 1800-419-6500 (Toll free) 044-69045000(local call rates apply)</span></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:center"><b>E-mail</b></td>
+                        <td><span>Email to creditcardsupport@kvb.bank.in on bank working days between 10 AM - 7 PM</span></td>
+                    </tr>
+                    <tr>
+                        <td style="text-align:center"><b>Branch Banking</b></td>
+                        <td><span>Visiting any nearest KVB branches during business hours</span></td>
+                    </tr>
+                </table>
+            </li>
+            <li>For credit card related complaints - grievance redressal officer details as follows
+                <li class="company-letterhead">
+                    <div class="company-letterhead-table">
+                        <table class="list-table" style='border-collapse: collapse;border: 1px solid black; font-size: 0.8em'>
+                            <tr>
+                                <td style="text-align:center"><b>Name and designation of the executive</b> </td>
+                                <td>Arjun Tiku – Head Credit Card</td>
+                            </tr>
+                            <tr>
+                                <td style="text-align:center"><b>Email ID</b></td>
+                                <td><span>head.creditcard@kvb.bank.in</span></td>
+                            </tr>
+                            <tr>
+                                <td style="text-align:center"><b>Postal Address</b></td>
+                                <td>
+                                    Karur Vysya Bank - Credit Card Cell <br>
+                                    Capital Towers 3rd Floor <br>
+                                    Kodambakkam High Road, Tirumurthy Nagar, <br>
+                                    Nungambakkam <br>
+                                    Chennai,  Tamil Nadu,  600034
+                                </td>
+                            </tr>
+                        </table>
+                </div>
+            </li>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<!-- Final Page 3/3 -->
+<div class="page">
+    <div class="static-info-container">
+        <div class="gst-signature-row">
+            <div class="gst-details">
+                <div>
+                    The Karur Vysya Bank Ltd. <br> Credit card GST Number: 33AAACT3373J4ZA
+                </div>
+                <div>
+                    HSN code: 9971 Financial and related services
+                </div>
+                <div>
+                    Place of Supply: TAMIL NADU
+                </div>
+                <div>
+                    State Code: 33
+                </div>
+                <div>
+                    Invoice No (use this number for GST(if applicable)): 10112023R5166488
+                </div>
+                <div>
+                    CIN No: L65110TN1916PLC001295
+                </div>
+            </div>
+            <div class="signature">
+                <div class="signature-image">
+                    <img src="assets/images/kvb_individual/signature.jpg" alt="Signature" />
+                    <div class="authorised-label">AUTHORISED SIGNATORY</div>
+                </div>
+                <div class="discrenpency-intimation">
+                    Billing Disputes Resolution: In the event the Card Member disagrees with the charges indicated in
+                    the statement, it should be communicated in writing to the correspondence address of The Karur Vysya
+                    Bank Ltd. within 30 (Thirty) days of receipt of the statement, failing which it would be construed
+                    that all charges indicated in the statement are in order.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>
