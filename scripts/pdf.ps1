@@ -9,12 +9,16 @@
         .\pdf kvb_retail_honour_end_page          (a file in samples\, .html optional)
         .\pdf samples\invoice.html                (or any path to an HTML file)
         .\pdf invoice -NoOpen                     (don't open the PDF afterwards)
+        .\pdf invoice -NoOpen -Inspect            (also print pages, fonts and image counts)
+        .\pdf invoice -NoOpen -Text               (same, plus the text of each page)
         .\pdf                                     (show usage and the documents in samples\)
 #>
 param(
     [Parameter(Position = 0)]
     [string]$Document,
     [switch]$NoOpen,
+    [switch]$Inspect,
+    [switch]$Text,
     [switch]$Help
 )
 
@@ -26,10 +30,12 @@ $jar = Join-Path $repo 'target\pdf-generator.jar'
 $minJavaVersion = 21
 
 function Show-Usage {
-    Write-Host 'Usage: .\pdf <document> [-NoOpen]'
+    Write-Host 'Usage: .\pdf <document> [-NoOpen] [-Inspect] [-Text]'
     Write-Host ''
     Write-Host '  <document>  name of a file in samples\ (with or without .html), or a path to an HTML file'
     Write-Host '  -NoOpen     do not open the PDF after creating it'
+    Write-Host '  -Inspect    print one line per page with its fonts and image count'
+    Write-Host '  -Text       like -Inspect, and also print the text of each page'
     Write-Host ''
     Write-Host 'Documents in samples\:'
     Get-ChildItem -Path $samples -Filter *.html | ForEach-Object { Write-Host "  $($_.BaseName)" }
@@ -146,6 +152,19 @@ Write-Host "Converting $html"
 & $java -jar $jar $html $pdf
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
-# --- 5. Open the PDF ---------------------------------------------------------------------------
+# --- 5. Inspect the PDF (optional) -------------------------------------------------------------
+if ($Inspect -or $Text) {
+    $inspectArgs = @('-jar', $jar, '--inspect', $pdf)
+    if ($Text) { $inspectArgs += '--text' }
+    # Reading a PDF makes iText call sun.misc.Unsafe::invokeCleaner, which Java 24+ reports with a
+    # harmless WARNING block. The flag exists from Java 23 on and silences it; older Java rejects it.
+    if ((Get-JavaMajorVersion $javaHome) -ge 24) {
+        $inspectArgs = @('--sun-misc-unsafe-memory-access=allow') + $inspectArgs
+    }
+    & $java @inspectArgs
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+}
+
+# --- 6. Open the PDF ---------------------------------------------------------------------------
 if (-not $NoOpen) { Invoke-Item -LiteralPath $pdf }
 exit 0

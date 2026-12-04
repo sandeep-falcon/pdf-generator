@@ -1,6 +1,7 @@
 package com.example.pdfgenerator;
 
 import java.io.IOException;
+import java.io.PrintStream;
 import java.nio.file.Path;
 
 /**
@@ -8,14 +9,18 @@ import java.nio.file.Path;
  *
  * <pre>
  * java -jar target/pdf-generator.jar &lt;input.html&gt; [output.pdf]
+ * java -jar target/pdf-generator.jar --inspect &lt;file.pdf&gt; [--text]
  * </pre>
  *
  * When {@code output.pdf} is omitted, the PDF is written to {@code output/<same name>.pdf} in the
- * current folder.
+ * current folder. {@code --inspect} prints the pages, fonts and images of an existing PDF, and its
+ * text with {@code --text}.
  */
 public final class App {
 
     static final Path DEFAULT_OUTPUT_DIR = Path.of("output");
+    static final String INSPECT = "--inspect";
+    static final String TEXT = "--text";
 
     private static final int OK = 0;
     private static final int CONVERSION_FAILED = 1;
@@ -29,12 +34,20 @@ public final class App {
     }
 
     static int run(String[] args, Path defaultOutputDir) {
+        return run(args, defaultOutputDir, System.out);
+    }
+
+    /** Same as {@link #run(String[], Path)}, writing normal output to {@code out} so tests can read it. */
+    static int run(String[] args, Path defaultOutputDir, PrintStream out) {
         if (args.length == 1 && (args[0].equals("-h") || args[0].equals("--help"))) {
-            printUsage();
+            printUsage(out);
             return OK;
         }
+        if (args.length >= 1 && args[0].equals(INSPECT)) {
+            return inspect(args, out);
+        }
         if (args.length < 1 || args.length > 2) {
-            printUsage();
+            printUsage(out);
             return BAD_USAGE;
         }
 
@@ -47,8 +60,45 @@ public final class App {
             System.err.println("Conversion failed: " + e.getMessage());
             return CONVERSION_FAILED;
         }
-        System.out.println("PDF created: " + output.toAbsolutePath().normalize());
+        out.println("PDF created: " + output.toAbsolutePath().normalize());
         return OK;
+    }
+
+    /** Handles {@code --inspect <file.pdf> [--text]}. */
+    private static int inspect(String[] args, PrintStream out) {
+        boolean validCount = args.length == 2 || (args.length == 3 && args[2].equals(TEXT));
+        if (!validCount) {
+            printUsage(out);
+            return BAD_USAGE;
+        }
+        boolean includeText = args.length == 3;
+        try {
+            out.print(formatReport(new PdfInspector().inspect(Path.of(args[1]), includeText)));
+        } catch (IOException | RuntimeException e) {
+            System.err.println("Inspection failed: " + e.getMessage());
+            return CONVERSION_FAILED;
+        }
+        return OK;
+    }
+
+    /**
+     * One line per page, such as {@code Page 1/2  fonts=Arial,Arial-Bold  images=2}, each followed by
+     * the page text when the report includes it.
+     */
+    static String formatReport(PdfInspector.Report report) {
+        StringBuilder sb = new StringBuilder();
+        for (PdfInspector.PageInfo page : report.pages()) {
+            String fonts = page.fonts().isEmpty() ? "(none)" : String.join(",", page.fonts());
+            sb.append("Page ").append(page.number()).append('/').append(report.pageCount())
+                    .append("  fonts=").append(fonts)
+                    .append("  images=").append(page.images())
+                    .append(System.lineSeparator());
+            if (page.text() != null) {
+                sb.append(page.text().strip()).append(System.lineSeparator())
+                        .append(System.lineSeparator());
+            }
+        }
+        return sb.toString();
     }
 
     /** Returns {@code <outputDir>/<same name>.pdf} for the given HTML file. */
@@ -59,12 +109,16 @@ public final class App {
         return outputDir.resolve(baseName + ".pdf");
     }
 
-    private static void printUsage() {
-        System.out.println("""
+    private static void printUsage(PrintStream out) {
+        out.println("""
                 Usage: java -jar pdf-generator.jar <input.html> [output.pdf]
+                       java -jar pdf-generator.jar --inspect <file.pdf> [--text]
 
                 Converts a single-file HTML document into a PDF. Images and fonts are loaded
                 from the assets folder next to the HTML file.
-                If output.pdf is omitted, the PDF is written to output\\<name>.pdf.""");
+                If output.pdf is omitted, the PDF is written to output\\<name>.pdf.
+
+                --inspect prints one line per page with the fonts and image count of a PDF.
+                --text also prints each page's text.""");
     }
 }

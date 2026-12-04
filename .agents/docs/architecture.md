@@ -1,0 +1,73 @@
+# Architecture
+
+Read this only when a change adds a component, moves responsibilities between components, or changes
+a design decision below. Template and CSS work never needs it.
+
+## Components
+
+```mermaid
+flowchart LR
+    U[User or agent] -->|.\pdf name| CMD[pdf.cmd]
+    CMD -->|powershell.exe -ExecutionPolicy Bypass| PS[scripts/pdf.ps1]
+    PS -->|mvnw.cmd package -DskipTests<br/>only when stale| JAR[(target/pdf-generator.jar)]
+    PS -->|java -jar jar html pdf| APP[App]
+    PS -->|java -jar jar --inspect pdf| APP
+    APP --> CONV[HtmlToPdfConverter]
+    APP --> INSP[PdfInspector]
+    CONV -->|HtmlConverter.convertToPdf| ITEXT[iText pdfHTML 6.3.4<br/>Core 9.8.1]
+    INSP -->|PdfReader, PdfTextExtractor| ITEXT
+    HTML[samples/name.html] --> CONV
+    ASSETS[samples/assets/fonts, images] --> CONV
+    CONV --> PDF[output/name.pdf]
+    PDF --> INSP
+```
+
+| Component | File | Responsibility |
+|-----------|------|----------------|
+| One-step command | `pdf.cmd` | Runs `scripts\pdf.ps1` with `-ExecutionPolicy Bypass` and passes all arguments through. |
+| Orchestration script | `scripts/pdf.ps1` | Resolves the document, finds Java, rebuilds the jar when stale, converts, inspects, opens the PDF. |
+| CLI entry point | `src/main/java/.../App.java` | Parses arguments, picks convert or `--inspect` mode, maps results to exit codes. |
+| Converter | `src/main/java/.../HtmlToPdfConverter.java` | Configures pdfHTML (base URI, fonts) and writes the PDF. |
+| Inspector | `src/main/java/.../PdfInspector.java` | Reads a PDF back and reports pages, fonts, images, text. |
+| Logging config | `src/main/resources/simplelogger.properties` | Shows iText warnings on the console (level `warn`). |
+| Build | `pom.xml`, `mvnw.cmd`, `.mvn/wrapper/` | Compiles, tests, shades everything into one runnable jar. |
+| Documents | `samples/*.html`, `samples/assets/` | The templates and the files they reference. |
+| Output | `output/` | Generated PDFs. Ignored by git, like `target/` and `*.pdf`. |
+
+Java package: `com.example.pdfgenerator`. Class details are in [java-converter.md](java-converter.md).
+
+## Design decisions
+
+| Decision | Reason |
+|----------|--------|
+| Base URI is the HTML file's folder | Templates reference `assets/...` relatively, so any folder with an `assets/` next to the HTML works. |
+| Fonts in `assets/fonts` are registered automatically | `font-family: "Arial"` works without `@font-face`. Production does the same. |
+| Font files are loaded as bytes, not by path | iText keeps fonts it opened by path locked until the JVM exits. On Windows that blocked editing fonts and broke JUnit `@TempDir` cleanup. |
+| `DefaultFontProvider(true, true, false)` | Standard PDF fonts and pdfHTML's bundled fonts, but no system fonts, so output doesn't depend on the machine. |
+| Partial PDF is deleted when conversion fails | A half-written file must never look like a result. |
+| One shaded jar (`maven-shade-plugin`) | `java -jar target\pdf-generator.jar` runs with no classpath setup. Signature files and `module-info.class` are excluded because they break or don't apply in a merged jar. |
+| `pdf.cmd` wraps `pdf.ps1` | Windows PowerShell 5.1 execution policy is `Restricted` on this machine; `-ExecutionPolicy Bypass` applies to this one script only. |
+| `pdf.ps1` is Windows PowerShell 5.1 compatible and ASCII only | `pdf.cmd` starts `powershell.exe` (5.1), not `pwsh`. 5.1 reads a script without a BOM in the ANSI code page, so non-ASCII characters are misread. |
+| `pdf.ps1` finds Java itself | Terminals started before Java was installed have a stale `PATH`. |
+| Rebuild only when `pom.xml` or `src/main/**` is newer than the jar | Editing HTML, CSS, images or fonts never needs a build. |
+| `--inspect` in the same jar | Agents and the user can check a PDF without a viewer or extra tools. |
+
+## Dependency pinning
+
+`html2pdf` 6.3.4 declares iText Core 9.8.0. `pom.xml` pins every Core module (`kernel`, `io`,
+`commons`, `layout`, `forms`, `svg`, `styled-xml-parser`, `pdfa`, `pdfua`, `bouncy-castle-connector`)
+to `itext.version` 9.8.1 in `dependencyManagement`, a security patch that iText's compatibility matrix
+lists as compatible with 6.3.4. When upgrading, change `html2pdf.version` and `itext.version` together,
+to a pair listed in the iText compatibility matrix, and keep every Core module in the pinned list.
+
+## Production parity
+
+Production renders the same templates with pdfHTML 6.3.4, a base URI at the folder that contains
+`assets/`, and fonts from `assets/fonts`. Layout seen locally is layout in production. The only
+expected difference is that production fills the FreeMarker placeholders first, so pages with
+transaction lists can grow.
+
+## Licence
+
+iText is AGPL-3.0 or commercial. AGPL is fine for learning and open source; closed-source software or
+a hosted service needs a commercial licence.

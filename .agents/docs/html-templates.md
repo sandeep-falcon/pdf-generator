@@ -1,0 +1,97 @@
+# HTML templates
+
+How to add or edit a template step by step is in
+[html-template-development](../skills/html-template-development/SKILL.md). This file is the reference
+it points to. CSS behaviour is in [styling.md](styling.md).
+
+## Anatomy
+
+Every template is one file: `<!DOCTYPE html>`, `<head>` with the charset meta and one `<style>` block,
+then `<body>`. No external CSS, no JavaScript (pdfHTML doesn't run it).
+
+KVB templates share this skeleton:
+
+```css
+@font-face { font-family: "Arial"; src: url('assets/fonts/ARIAL.TTF') format('truetype'); font-weight: normal; }
+@font-face { font-family: "Arial"; src: url('assets/fonts/ARIALBD.TTF') format('truetype'); font-weight: bold; }
+body  { font-family: "Arial", sans-serif; margin: 0 auto; padding: 0; width: 794px; } /* A4 width at 96 dpi */
+.page { width: 100%; page-break-before: always; }   /* one div.page per PDF page */
+```
+
+Two KVB families:
+
+| Family | Templates | Structure |
+|--------|-----------|-----------|
+| Corporate statement | `kvb_corporate_individual`, `kvb_corporate_consolidated_complete` | Repeating banner: `#repeating-image-header { position: running(imageHeader) }` + `@page { size: A4; margin-top: 200px; @top-center { content: element(imageHeader) } }`. The banner div sits in the first `.page` and carries `${currentDate}` (absolute, `bottom: 20px; left: 450px`). Main page: `inline-block` summary columns (`.user_details_container` 50%, `.payment_details_container` 44%, `.limits_container` 49%, `.account_details_container` 44%), account summary table, `.transactions-table` with `<#list transactionList>`. Final pages: nominee and reward tables, `.static-info-container` (rounded border) with `ul.static-info-list`, last page `.gst-signature-row` with `.gst-details` (55%) and `.signature` (43%) side by side as `inline-block`. |
+| Retail end pages | `kvb_retail_eternis_end_page`, `kvb_retail_honour_end_page` | No header, no placeholders. Text pages in bordered `.static-info-container`. Last page: full-width background `<img>`, then `.static-info-container-2` overlaid with `position: absolute; top: 30px; left: 40px` and `z-index: 2`, then `.signature` with `position: absolute; bottom: <N>px; right: -20px` (not inside any positioned parent). |
+
+`invoice.html` is a non-KVB demo: flexbox header and meta rows, no `@font-face` (relies on automatic
+font registration), `@page { margin: 20mm 15mm 25mm 15mm; @bottom-right { content: "Page " counter(page) " of " counter(pages) } }`.
+
+## Template catalogue
+
+Pages and images come from `.\pdf <name> -NoOpen -Inspect` on the unrendered template. Fonts on every
+page: `ArialMT`, `Arial-BoldMT` (page 4 of `kvb_corporate_individual` only `ArialMT`).
+
+| Template | Pages | Images per page | Assets | Special positioning | Known warnings |
+|----------|-------|-----------------|--------|---------------------|----------------|
+| `invoice` | 1 | 1 | `logo.svg` | none | none |
+| `kvb_corporate_consolidated_complete` | 4 | 1,1,1,2 | `kvb_corporate_statement_banner.jpg`, `signature.jpg` | banner date absolute | 2 × `Last row is not completed` |
+| `kvb_corporate_individual` | 4 | 1,1,1,2 | same as above | banner date absolute | 2 × `Last row is not completed` |
+| `kvb_retail_eternis_end_page` | 2 | 0,2 | `kvb_eternis.png`, `signature.jpg` | `.signature { bottom: 230px }` | none |
+| `kvb_retail_honour_end_page` | 3 | 0,0,2 | `kvb_retail_honour_background.jpg`, `signature.jpg` | `.signature { bottom: 310px }` | none |
+
+Notes:
+- The `Last row is not completed` warnings come from the transactions table: with the FreeMarker tags
+  printed as text, its one `<tr>` holds all branches' `<td>`s. Removing the `<#list>` block removes both
+  warnings (tested on `kvb_corporate_individual`). Production renders the list first. Treat them as the baseline, not as errors.
+- In `kvb_corporate_individual` the page comments read `Final Page 1/2`, `2/2`, `3/3`; the file really
+  has four `.page` divs (Main + three final pages).
+- Eternis and Honour end pages share their CSS. A change to one usually belongs in the other; the
+  signature `bottom` differs because the content above it differs.
+
+## Assets
+
+`samples/assets/fonts`: `ARIAL.TTF`, `ARIALBD.TTF` only. No italic or bold-italic file. `ARIAL.TTF`
+contains the `₹` glyph.
+
+| Folder | Used by templates | Not used yet |
+|--------|-------------------|--------------|
+| `images/kvb_individual/` | `kvb_corporate_statement_banner.jpg`, `kvb_eternis.png`, `kvb_retail_honour_background.jpg`, `signature.jpg` | `kvb_retail_bank_logo.jpg`, `kvb_retail_footer.jpg`, `kvb_retail_home_loan.jpg`, `kvb_retail_platinum_background.jpg`, `kvb_retail_user_details_banner.jpg` |
+| `images/jana_individual/` | none (no Jana template yet) | `account_details_banner.jpg`, `clou_banner.jpg`, `pay_bill.jpg`, `paytm_account_details_banner.jpg`, `paytm_footer.jpg`, `paytm_postpaid.jpg`, `repayement_banner.jpg`, `transaction_banner.jpg` |
+| `images/` | `logo.svg` (invoice) | |
+
+Reference assets with paths relative to the HTML file: `src="assets/images/kvb_individual/signature.jpg"`.
+
+## FreeMarker placeholders
+
+The KVB templates are FreeMarker templates: `${name}`, `${txn.amount}`, `<#list ... as ...>`,
+`<#if ...>`, `<#elseif ...>`, `<#else>`, `</#if>`, `</#list>`, `??`, `?upper_case`. Production fills
+them before conversion. Rules:
+- Never fill, rename, reformat, move or remove them, unless the user asks for that exact change.
+- In the local PDF they print as literal text (`${customerName}`). That is expected, not a bug.
+- New dynamic content uses the same syntax and the naming style already in the file (lower camel
+  case, e.g. `${rewardExpireNext30Days}`), and only when the user names the field.
+
+## House style
+
+- New tables, sections and pages copy the classes and inline styles of the existing ones in the same
+  file. In KVB `.static-info-container` pages, tables are
+  `<table class="list-table" style='border-collapse: collapse;border: 1px solid black;'>` with plain
+  `<th>` headers; row-label cells use `style="text-align:center"` and `<b>`. New sections are
+  `<li><strong>Heading</strong> ...</li>` inside `ul.static-info-list`.
+- Don't add classes the file's tables don't use (a defined but unused `.grey-row` header was rejected).
+- To tighten spacing around one table, use inline `margin-top: 2px; margin-bottom: 2px` on it rather
+  than changing `.list-table`.
+- Templates may contain older copies of a page inside `<!-- ... -->`. Edit the live copy.
+
+## Incoming templates
+
+Templates copied from the production Spring Boot project may need these fixes before they convert
+locally (production uses the same paths after the fix):
+- `classpath:/static/...` image paths → `assets/images/...` (iText can't load `classpath:`).
+- `@font-face` with `local('Arial'), url('https://.../ARIAL.woff')` → the two local `@font-face`
+  rules in [Anatomy](#anatomy).
+- Image extensions that don't match the file on disk (`signature.png` vs `signature.jpg`): list the
+  folder and use the real name.
+- The typo `<li></strong>Heading</strong>` makes the heading non-bold; fix it to `<strong>`.

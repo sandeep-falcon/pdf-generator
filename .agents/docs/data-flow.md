@@ -1,0 +1,70 @@
+# Data flow
+
+Read this only when changing `pdf.cmd`, `scripts/pdf.ps1`, `App` argument handling, or error
+handling. Function and argument details are in [cli-and-scripts.md](cli-and-scripts.md).
+
+## Sequence
+
+```mermaid
+sequenceDiagram
+    actor U as User / agent
+    participant C as pdf.cmd
+    participant S as pdf.ps1
+    participant M as mvnw.cmd
+    participant A as App (java -jar)
+    participant H as HtmlToPdfConverter
+    participant I as iText pdfHTML
+    participant P as PdfInspector
+    U->>C: .\pdf name [-NoOpen] [-Inspect] [-Text]
+    C->>S: powershell.exe -NoProfile -ExecutionPolicy Bypass -File
+    S->>S: 1. resolve HTML: path, samples\name, samples\name.html
+    S->>S: check output\name.pdf is not locked
+    S->>S: 2. Find-JavaHome (JDK 21+)
+    alt 3. jar missing or older than pom.xml / src\main\**
+        S->>M: -q -B -ntp package -DskipTests
+    end
+    S->>A: 4. html pdf
+    A->>H: convert(html, pdf)
+    H->>H: validate, mkdirs, base URI = HTML folder, fonts from assets\fonts
+    H->>I: HtmlConverter.convertToPdf(html, pdf, properties)
+    I-->>U: WARN/ERROR lines on the console (slf4j-simple)
+    A-->>U: "PDF created: <path>", exit 0
+    opt 5. -Inspect or -Text
+        S->>A: --inspect pdf [--text]
+        A->>P: inspect(pdf, includeText)
+        A-->>U: "Page n/N  fonts=...  images=k" (+ text)
+    end
+    opt 6. without -NoOpen
+        S->>U: Invoke-Item pdf (default viewer)
+    end
+```
+
+## Data that moves
+
+| Data | From | To |
+|------|------|----|
+| HTML + `<style>` | `samples/<name>.html` | pdfHTML parser |
+| Images | `samples/assets/images/...` via relative `src` | pdfHTML resource resolver (base URI) |
+| Fonts | every `.ttf`/`.otf` under `samples/assets/fonts` | `DefaultFontProvider`, as bytes |
+| PDF | pdfHTML | `output/<name>.pdf` (or the second CLI argument) |
+| Report | `PdfInspector` | stdout, formatted by `App.formatReport` |
+
+## Failure paths
+
+| Where | Condition | Message | Exit |
+|-------|-----------|---------|------|
+| `pdf.ps1` | no argument | usage + document list | 2 |
+| `pdf.ps1` | document not found | `ERROR: Can't find '<doc>' (looked in the current folder and in samples\).` + usage | 1 |
+| `pdf.ps1` | output PDF open in a locking viewer | `ERROR: <pdf> is open in another program. Close it and run the command again.` | 1 |
+| `pdf.ps1` | no JDK 21+ | `ERROR: Java 21 or newer was not found. Install it with: winget install ...` | 1 |
+| `pdf.ps1` | Maven build fails | `ERROR: Build failed. See the messages above.` | 1 |
+| `App` | wrong argument count | usage on stdout | 2 |
+| `HtmlToPdfConverter` | HTML missing | `Conversion failed: HTML file not found: <path>` (stderr) | 1 |
+| `HtmlToPdfConverter` | output path equals input | `Conversion failed: Output path must differ from the input HTML file: <path>` | 1 |
+| pdfHTML | I/O or runtime error | `Conversion failed: <message>`, partial PDF deleted | 1 |
+| pdfHTML | missing image, bad CSS, odd table | `WARN`/`ERROR <Class> - ...` on the console, PDF still written | 0 |
+| `PdfInspector` | PDF missing or unreadable | `Inspection failed: PDF file not found: <path>` | 1 |
+
+`pdf.ps1` passes the Java exit code through. Console warnings don't change the exit code, so a run
+can exit 0 and still be wrong. [pdf-verification](../skills/pdf-verification/SKILL.md) covers how to
+read them.

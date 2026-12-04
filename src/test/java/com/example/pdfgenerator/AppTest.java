@@ -3,11 +3,15 @@ package com.example.pdfgenerator;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.PrintStream;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class AppTest {
@@ -37,5 +41,51 @@ class AppTest {
     void returnsErrorCodesForBadInput() {
         assertEquals(2, App.run(new String[0], tempDir));
         assertEquals(1, App.run(new String[] {tempDir.resolve("missing.html").toString()}, tempDir));
+    }
+
+    @Test
+    void inspectPrintsOneLinePerPage() throws IOException {
+        Path html = tempDir.resolve("note.html");
+        Files.writeString(html, "<p>inspect me</p>");
+        Path pdf = tempDir.resolve("note.pdf");
+        assertEquals(0, App.run(new String[] {html.toString(), pdf.toString()}, tempDir));
+
+        String report = runAndCapture(App.INSPECT, pdf.toString());
+
+        assertTrue(report.contains("Page 1/1  fonts="), report);
+        assertTrue(report.contains("images=0"), report);
+        assertFalse(report.contains("inspect me"), "Text is only printed with --text: " + report);
+    }
+
+    @Test
+    void inspectWithTextAlsoPrintsThePageText() throws IOException {
+        Path html = tempDir.resolve("note.html");
+        Files.writeString(html, "<p>inspect me</p>");
+        Path pdf = tempDir.resolve("note.pdf");
+        assertEquals(0, App.run(new String[] {html.toString(), pdf.toString()}, tempDir));
+
+        String report = runAndCapture(App.INSPECT, pdf.toString(), App.TEXT);
+
+        assertTrue(report.contains("Page 1/1"), report);
+        assertTrue(report.contains("inspect me"), report);
+    }
+
+    @Test
+    void inspectReturnsErrorCodesForBadInput() {
+        PrintStream discard = new PrintStream(new ByteArrayOutputStream(), true, StandardCharsets.UTF_8);
+        String missing = tempDir.resolve("missing.pdf").toString();
+
+        assertEquals(1, App.run(new String[] {App.INSPECT, missing}, tempDir, discard));
+        assertEquals(2, App.run(new String[] {App.INSPECT}, tempDir, discard));
+        assertEquals(2, App.run(new String[] {App.INSPECT, missing, "--bogus"}, tempDir, discard));
+        assertEquals(2, App.run(new String[] {App.INSPECT, missing, App.TEXT, "extra"}, tempDir, discard));
+    }
+
+    /** Runs the CLI with exit code 0 expected and returns what it printed. */
+    private String runAndCapture(String... args) {
+        ByteArrayOutputStream bytes = new ByteArrayOutputStream();
+        PrintStream out = new PrintStream(bytes, true, StandardCharsets.UTF_8);
+        assertEquals(0, App.run(args, tempDir, out));
+        return bytes.toString(StandardCharsets.UTF_8);
     }
 }

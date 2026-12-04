@@ -52,6 +52,8 @@ The PDF is created in `output\` and opens automatically.
 .\pdf kvb_retail_honour_end_page        # a file in samples\ (.html is optional)
 .\pdf samples\invoice.html              # or a path to any HTML file
 .\pdf invoice -NoOpen                   # don't open the PDF afterwards
+.\pdf invoice -NoOpen -Inspect          # also print each page's fonts and image count
+.\pdf invoice -NoOpen -Text             # same, plus the text of each page
 .\pdf                                   # usage, and the list of documents in samples\
 ```
 
@@ -61,7 +63,8 @@ The command takes care of every step:
 2. Finds Java 21+, even if the terminal was opened before Java was installed.
 3. Builds the converter if it's missing or the Java code changed. The first build takes a minute.
 4. Writes the PDF to `output\<name>.pdf`.
-5. Opens the PDF.
+5. With `-Inspect` or `-Text`, prints what the PDF contains (see [Check a PDF](#check-a-pdf)).
+6. Opens the PDF.
 
 **Common mistakes:**
 
@@ -105,6 +108,19 @@ java -jar target\pdf-generator.jar samples\invoice.html D:\somewhere\invoice.pdf
 ```
 
 Exit codes: `0` success, `1` conversion failed, `2` wrong arguments.
+
+## Check a PDF
+
+`--inspect` reads a PDF back and prints one line per page with the fonts and the number of images
+(SVG images count too). `--text` also prints each page's text.
+
+```powershell
+java -jar target\pdf-generator.jar --inspect output\invoice.pdf
+# Page 1/1  fonts=Arial-BoldMT,ArialMT  images=1
+java -jar target\pdf-generator.jar --inspect output\invoice.pdf --text
+```
+
+Exit codes are the same as for conversion: `1` if the PDF can't be read, `2` for wrong arguments.
 
 ## Referencing images and fonts in the HTML
 
@@ -164,6 +180,7 @@ pom.xml                                     Maven build: dependencies and the ru
 src/main/java/com/example/pdfgenerator/
     App.java                                Command-line entry point
     HtmlToPdfConverter.java                 HTML -> PDF conversion with iText pdfHTML
+    PdfInspector.java                       Reads a PDF back: pages, fonts, images, text (--inspect)
 src/main/resources/simplelogger.properties  Log level for iText messages
 src/test/java/...                           Tests that convert HTML and read the PDF back
 samples/                                    Your HTML documents and their assets folder
@@ -175,5 +192,7 @@ output/                                     Generated PDFs
 - **License:** iText is dual-licensed under AGPL-3.0 or a commercial license. AGPL is fine for learning and
   open-source projects. If you ship closed-source software or a service that uses it, you need a
   [commercial license](https://itextpdf.com/how-buy).
-- **JDK 24+ warning during tests:** a `sun.misc.Unsafe::invokeCleaner` warning appears when the tests *read*
-  PDFs. It comes from iText's own code, has no effect on the output, and does not show up during conversion.
+- **JDK 24+ warning when reading PDFs:** a `sun.misc.Unsafe::invokeCleaner` warning appears when the tests or
+  `--inspect` *read* PDFs. It comes from iText's own code, has no effect on the output, and does not show up
+  during conversion. `.\pdf -Inspect` hides it with `--sun-misc-unsafe-memory-access=allow` on Java 24+.
+- **AI agents:** start at [`AGENTS.md`](AGENTS.md). The developer guide is in [`.agents/docs`](.agents/docs/index.md).

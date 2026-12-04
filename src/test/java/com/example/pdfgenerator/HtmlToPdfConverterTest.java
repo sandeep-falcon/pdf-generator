@@ -1,6 +1,5 @@
 package com.example.pdfgenerator;
 
-import com.itextpdf.kernel.pdf.PdfDictionary;
 import com.itextpdf.kernel.pdf.PdfDocument;
 import com.itextpdf.kernel.pdf.PdfName;
 import com.itextpdf.kernel.pdf.PdfPage;
@@ -13,7 +12,6 @@ import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -103,15 +101,8 @@ class HtmlToPdfConverterTest {
         assertEquals("<p>keep me</p>", Files.readString(html));
     }
 
-    /** Base font names used directly on a page, e.g. "ABCDEF+Arial-BoldMT". */
+    /** Base font names used directly on a page, e.g. "Arial-BoldMT". */
     private static List<String> fontNames(PdfPage page) {
-        List<String> names = new ArrayList<>();
-        PdfDictionary fonts = page.getResources().getResource(PdfName.Font);
-        if (fonts != null) {
-            for (PdfName key : fonts.keySet()) {
-                names.add(fonts.getAsDictionary(key).getAsName(PdfName.BaseFont).getValue());
-            }
-        }
-        return names;
+        return PdfInspector.fontNames(page);
     }
 }

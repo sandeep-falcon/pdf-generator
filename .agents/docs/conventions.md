@@ -1,0 +1,53 @@
+# Conventions
+
+## File layout
+
+```
+samples/<template>.html                  one document: HTML + CSS in one <style> block
+samples/assets/fonts/*.ttf|*.otf         registered automatically, one file per weight/style
+samples/assets/images/<bank>_<group>/    images for one bank's templates
+samples/assets/images/<file>             shared images (logo.svg)
+output/<template>.pdf                    generated, ignored by git
+```
+
+Never put templates or assets anywhere else; the converter only resolves paths relative to the HTML
+file, and production expects the same layout.
+
+## Naming
+
+- Templates: lower snake case, `<bank>_<segment>_<variant>[_<part>].html`. Existing: 
+  `kvb_corporate_individual`, `kvb_corporate_consolidated_complete`, `kvb_retail_eternis_end_page`,
+  `kvb_retail_honour_end_page`. `invoice.html` is the generic demo and has no bank prefix.
+- Image folders: `<bank>_individual` today (`kvb_individual`, `jana_individual`), shared by every
+  template of that bank.
+- Image files: lower snake case with the bank prefix where it exists (`kvb_retail_footer.jpg`). Keep
+  the real extension; check it on disk, because templates have referenced `.png` for `.jpg` files.
+- Fonts: keep vendor file names (`ARIAL.TTF`, `ARIALBD.TTF`, italic would be `ARIALI.TTF`).
+
+## HTML and CSS style
+
+- 4-space indentation, `<style>` inside `<head>`, `<meta http-equiv="content-type" content="text/html; charset=UTF-8"/>`.
+- Mark pages with `<!-- Main Page -->` / `<!-- Final Page N/M -->` above each `<div class="page">`.
+- CSS comments say why, e.g. `/* Margin boxes do not inherit styles from <body> ... */`.
+- New content follows the same file's existing classes and inline styles. Don't introduce classes the
+  file's existing tables don't use. Details: [html-templates.md#house-style](html-templates.md#house-style).
+- Never touch FreeMarker syntax ([html-templates.md#freemarker-placeholders](html-templates.md#freemarker-placeholders)).
+
+## Java style
+
+- Java 21 features are fine (records, text blocks, `List.copyOf`, `Stream.toList`).
+- `final` classes; private constructor for static-only classes.
+- Package-private for anything tests need; public only for the library API (`convert`, `inspect`).
+- Javadoc on every class and non-trivial method; explain why, not what. Comments state the reason for
+  non-obvious code (see the font-bytes comment in `HtmlToPdfConverter`).
+- Catch `IOException | RuntimeException` at the CLI boundary only; library code throws.
+- No new dependencies without a reason in the change description.
+
+## Change hygiene
+
+- A change that users can see (command, flag, folder, behaviour) updates `README.md` in the same change.
+- A change that agents need to know updates `.agents/` through
+  [docs-maintenance](../skills/docs-maintenance/SKILL.md).
+- Don't refactor or reformat code you weren't asked to change.
+- The user edits `samples/` between requests and may have uncommitted changes there. Re-read a file
+  before editing it and never revert their changes.
