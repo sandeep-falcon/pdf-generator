@@ -4,12 +4,12 @@ Short and binding. Each rule links to its reason; open the link only when you ne
 
 ## Always
 
-1. Re-read a file right before editing it. The user edits `samples/` between requests and may have
+1. Re-read a file right before editing it. The user edits `templates/` between requests and may have
    uncommitted changes; never revert them ([conventions](../docs/conventions.md#change-hygiene)).
 2. Editing an existing item: read it and its catalogue or doc entry first, change only what was asked,
    then check siblings that share the pattern (Eternis ↔ Honour end pages, corporate individual ↔
    consolidated) ([templates](../docs/html-templates.md#template-catalogue)).
-3. Put templates in `samples/`, assets in `samples/assets/`, and reference them as relative
+3. Put templates in `templates/`, assets in `templates/assets/`, and reference them as relative
    `assets/...` paths ([conventions](../docs/conventions.md#file-layout)).
 4. Follow the existing classes and inline styles of the same file for new content
    ([house style](../docs/html-templates.md#house-style)).
@@ -30,7 +30,7 @@ Short and binding. Each rule links to its reason; open the link only when you ne
     ([fonts](../docs/styling.md#fonts)).
 11. Never change `body { width: 794px }` or shared CSS classes to fix one element
     ([units](../docs/styling.md#units-and-widths)).
-12. Never write into `samples/` or `output/` from tests; use `@TempDir` ([testing](../docs/testing.md#patterns-to-copy)).
+12. Never write into `templates/` or `output/` from tests; use `@TempDir` ([testing](../docs/testing.md#patterns-to-copy)).
 13. No unrequested refactors, renames, reformatting or new features. Suggest them instead.
 
 ## Before finishing

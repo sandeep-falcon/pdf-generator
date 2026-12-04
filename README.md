@@ -14,7 +14,7 @@ Images and fonts come from an `assets` folder next to the HTML files.
 ## Folder layout for your documents
 
 ```
-samples/
+templates/
     invoice.html                        one file: HTML + CSS in <style>
     kvb_retail_honour_end_page.html
     assets/
@@ -28,7 +28,7 @@ samples/
 output/                                 generated PDFs (not tracked by git)
 ```
 
-Add a new document by putting its `.html` file in `samples/` and its images and fonts under `samples/assets/`.
+Add a new document by putting its `.html` file in `templates/` and its images and fonts under `templates/assets/`.
 
 ## Generate a PDF (one command)
 
@@ -49,17 +49,17 @@ The PDF is created in `output\` and opens automatically.
 **Other ways to run it:**
 
 ```powershell
-.\pdf kvb_retail_honour_end_page        # a file in samples\ (.html is optional)
-.\pdf samples\invoice.html              # or a path to any HTML file
+.\pdf kvb_retail_honour_end_page        # a file in templates\ (.html is optional)
+.\pdf templates\invoice.html            # or a path to any HTML file
 .\pdf invoice -NoOpen                   # don't open the PDF afterwards
 .\pdf invoice -NoOpen -Inspect          # also print each page's fonts and image count
 .\pdf invoice -NoOpen -Text             # same, plus the text of each page
-.\pdf                                   # usage, and the list of documents in samples\
+.\pdf                                   # usage, and the list of documents in templates\
 ```
 
 The command takes care of every step:
 
-1. Finds the HTML file, either by name in `samples\` or by path.
+1. Finds the HTML file, either by name in `templates\` or by path.
 2. Finds Java 21+, even if the terminal was opened before Java was installed.
 3. Builds the converter if it's missing or the Java code changed. The first build takes a minute.
 4. Writes the PDF to `output\<name>.pdf`.
@@ -74,7 +74,7 @@ The command takes care of every step:
   ```powershell
   d:\LEARNING\pdf-generator\pdf.cmd kvb_retail_honour_end_page
   ```
-- **Not knowing the document name:** run `.\pdf` on its own to see the list of documents in `samples\`.
+- **Not knowing the document name:** run `.\pdf` on its own to see the list of documents in `templates\`.
 
 If the PDF is still open in a viewer that locks files (such as Adobe Reader), the command tells you to close it
 first. The logic lives in [`scripts/pdf.ps1`](scripts/pdf.ps1). [`pdf.cmd`](pdf.cmd) runs it, so it works even
@@ -100,11 +100,11 @@ includes all dependencies. Editing HTML, CSS, images or fonts doesn't need a reb
 
 ```powershell
 # Writes output\kvb_retail_honour_end_page.pdf
-java -jar target\pdf-generator.jar samples\kvb_retail_honour_end_page.html
+java -jar target\pdf-generator.jar templates\kvb_retail_honour_end_page.html
 start output\kvb_retail_honour_end_page.pdf
 
 # Or choose the output path
-java -jar target\pdf-generator.jar samples\invoice.html D:\somewhere\invoice.pdf
+java -jar target\pdf-generator.jar templates\invoice.html D:\somewhere\invoice.pdf
 ```
 
 Exit codes: `0` success, `1` conversion failed, `2` wrong arguments.
@@ -156,7 +156,7 @@ pdfHTML has its own layout engine and doesn't run a browser, so keep these point
   as text. Fill them in before converting.
 - **Page setup uses CSS Paged Media:** `@page { size: A4; margin: 20mm; }`, page numbers with
   `counter(page)` / `counter(pages)` in `@bottom-right { ... }`, and page breaks with `page-break-before: always`.
-  See the `<style>` block in [`samples/invoice.html`](samples/invoice.html).
+  See the `<style>` block in [`templates/invoice.html`](templates/invoice.html).
 - **Supported CSS:** most of CSS 2.1 and common CSS3, including flexbox and grid. iText keeps a list of
   [supported and unsupported features](https://kb.itextpdf.com/itext/what-features-are-supported-or-unsupported-in-pdfh).
 - **Problems show up in the console**, for example `ERROR ResourceResolver - Unable to load image ...` names the
@@ -166,7 +166,7 @@ pdfHTML has its own layout engine and doesn't run a browser, so keep these point
 ## Use it from Java code
 
 ```java
-new HtmlToPdfConverter().convert(Path.of("samples/invoice.html"), Path.of("output/invoice.pdf"));
+new HtmlToPdfConverter().convert(Path.of("templates/invoice.html"), Path.of("output/invoice.pdf"));
 ```
 
 See [`HtmlToPdfConverter.java`](src/main/java/com/example/pdfgenerator/HtmlToPdfConverter.java).
@@ -183,7 +183,7 @@ src/main/java/com/example/pdfgenerator/
     PdfInspector.java                       Reads a PDF back: pages, fonts, images, text (--inspect)
 src/main/resources/simplelogger.properties  Log level for iText messages
 src/test/java/...                           Tests that convert HTML and read the PDF back
-samples/                                    Your HTML documents and their assets folder
+templates/                                  Your HTML templates and their assets folder
 output/                                     Generated PDFs
 ```
 

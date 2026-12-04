@@ -38,7 +38,7 @@ Parameters: `-Document` (position 0), switches `-NoOpen`, `-Inspect`, `-Text` (i
 
 | Function | Purpose |
 |----------|---------|
-| `Show-Usage` | Usage text and the base names of `samples\*.html`. |
+| `Show-Usage` | Usage text and the base names of `templates\*.html`. |
 | `Fail` | Prints `ERROR: <message>` in red, exits 1. |
 | `Get-JavaMajorVersion` | Reads `JAVA_VERSION` from a JDK's `release` file; `1.8.0` style maps to 8. |
 | `Find-JavaHome` | First JDK ≥ 21 among `JAVA_HOME` (process, User, Machine), `java.exe` on `PATH`, `C:\Program Files\{Eclipse Adoptium,Java,Microsoft}\jdk*`. Sets `JAVA_HOME` and `PATH` for the run. |
@@ -67,3 +67,6 @@ These were needed in the Kiro agent shell on this machine:
   (`C:\Program Files\Eclipse Adoptium\jdk-25.0.5.10002-hotspot\bin\java.exe`) or set
   `$env:JAVA_HOME` before `mvnw.cmd`. `pdf.ps1` finds Java on its own.
 - Always pass `-NoOpen`, so no viewer opens and locks the PDF.
+- Read exit codes from `$LASTEXITCODE` in PowerShell after the `cmd /c "..."` call. An
+  `& echo %ERRORLEVEL%` inside the `cmd /c` string always prints 0, because cmd expands it before
+  the line runs.

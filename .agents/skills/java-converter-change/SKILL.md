@@ -35,7 +35,7 @@ Changes to `src/main/java/**`, `src/main/resources/**`, `src/test/java/**`, `pom
    request changes it. Font loading stays byte-based.
 3. Change the code; update only the assertions the requested change affects. Never delete a test to
    make the build pass.
-4. Changing `samples/invoice.html` breaks tests that read it; update them in the same change.
+4. Changing `templates/invoice.html` breaks tests that read it; update them in the same change.
 5. iText upgrade: change `html2pdf.version` and `itext.version` together to a pair in iText's
    compatibility matrix ([architecture.md#dependency-pinning](../../docs/architecture.md#dependency-pinning)).
 
@@ -48,7 +48,8 @@ Changes to `src/main/java/**`, `src/main/resources/**`, `src/test/java/**`, `pom
    ```
    `%TEMP%\build.log` must show `Failures: 0, Errors: 0` and `BUILD SUCCESS`.
 2. CLI or script change: run the changed command for real and check the output and exit code, e.g.
-   `cmd /c "pdf.cmd invoice -NoOpen -Inspect < NUL > %TEMP%\cli.log 2>&1 & echo exit=%ERRORLEVEL% >> %TEMP%\cli.log"`.
+   `cmd /c "pdf.cmd invoice -NoOpen -Inspect < NUL > %TEMP%\cli.log 2>&1"; "exit=$LASTEXITCODE"`
+   ([why](../../docs/cli-and-scripts.md#running-from-an-agent-shell)).
    Also run `pdf.cmd` with no arguments to check the usage text.
 3. Converter change: run [pdf-verification](../pdf-verification/SKILL.md) on every template; results
    must match the catalogue unless the change is meant to alter them.

@@ -52,7 +52,7 @@ Notes:
 
 ## Assets
 
-`samples/assets/fonts`: `ARIAL.TTF`, `ARIALBD.TTF` only. No italic or bold-italic file. `ARIAL.TTF`
+`templates/assets/fonts`: `ARIAL.TTF`, `ARIALBD.TTF` only. No italic or bold-italic file. `ARIAL.TTF`
 contains the `₹` glyph.
 
 | Folder | Used by templates | Not used yet |

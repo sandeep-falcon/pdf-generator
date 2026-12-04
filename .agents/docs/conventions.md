@@ -3,11 +3,11 @@
 ## File layout
 
 ```
-samples/<template>.html                  one document: HTML + CSS in one <style> block
-samples/assets/fonts/*.ttf|*.otf         registered automatically, one file per weight/style
-samples/assets/images/<bank>_<group>/    images for one bank's templates
-samples/assets/images/<file>             shared images (logo.svg)
-output/<template>.pdf                    generated, ignored by git
+templates/<template>.html                  one document: HTML + CSS in one <style> block
+templates/assets/fonts/*.ttf|*.otf         registered automatically, one file per weight/style
+templates/assets/images/<bank>_<group>/    images for one bank's templates
+templates/assets/images/<file>             shared images (logo.svg)
+output/<template>.pdf                      generated, ignored by git
 ```
 
 Never put templates or assets anywhere else; the converter only resolves paths relative to the HTML
@@ -49,5 +49,5 @@ file, and production expects the same layout.
 - A change that agents need to know updates `.agents/` through
   [docs-maintenance](../skills/docs-maintenance/SKILL.md).
 - Don't refactor or reformat code you weren't asked to change.
-- The user edits `samples/` between requests and may have uncommitted changes there. Re-read a file
+- The user edits `templates/` between requests and may have uncommitted changes there. Re-read a file
   before editing it and never revert their changes.

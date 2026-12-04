@@ -12,7 +12,7 @@ Fixing what you find is [pdf-layout-fix](../pdf-layout-fix/SKILL.md).
 
 ## Inputs
 
-- Template name (base name in `samples/`, e.g. `kvb_retail_honour_end_page`).
+- Template name (base name in `templates/`, e.g. `kvb_retail_honour_end_page`).
 - Its catalogue row: expected pages, images per page, known warnings
   ([html-templates.md#template-catalogue](../../docs/html-templates.md#template-catalogue)).
 - For a changed template: what should differ (one more page, new image, new text).

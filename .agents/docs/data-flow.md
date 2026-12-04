@@ -17,7 +17,7 @@ sequenceDiagram
     participant P as PdfInspector
     U->>C: .\pdf name [-NoOpen] [-Inspect] [-Text]
     C->>S: powershell.exe -NoProfile -ExecutionPolicy Bypass -File
-    S->>S: 1. resolve HTML: path, samples\name, samples\name.html
+    S->>S: 1. resolve HTML: path, templates\name, templates\name.html
     S->>S: check output\name.pdf is not locked
     S->>S: 2. Find-JavaHome (JDK 21+)
     alt 3. jar missing or older than pom.xml / src\main\**
@@ -43,9 +43,9 @@ sequenceDiagram
 
 | Data | From | To |
 |------|------|----|
-| HTML + `<style>` | `samples/<name>.html` | pdfHTML parser |
-| Images | `samples/assets/images/...` via relative `src` | pdfHTML resource resolver (base URI) |
-| Fonts | every `.ttf`/`.otf` under `samples/assets/fonts` | `DefaultFontProvider`, as bytes |
+| HTML + `<style>` | `templates/<name>.html` | pdfHTML parser |
+| Images | `templates/assets/images/...` via relative `src` | pdfHTML resource resolver (base URI) |
+| Fonts | every `.ttf`/`.otf` under `templates/assets/fonts` | `DefaultFontProvider`, as bytes |
 | PDF | pdfHTML | `output/<name>.pdf` (or the second CLI argument) |
 | Report | `PdfInspector` | stdout, formatted by `App.formatReport` |
 
@@ -54,7 +54,7 @@ sequenceDiagram
 | Where | Condition | Message | Exit |
 |-------|-----------|---------|------|
 | `pdf.ps1` | no argument | usage + document list | 2 |
-| `pdf.ps1` | document not found | `ERROR: Can't find '<doc>' (looked in the current folder and in samples\).` + usage | 1 |
+| `pdf.ps1` | document not found | `ERROR: Can't find '<doc>' (looked in the current folder and in templates\).` + usage | 1 |
 | `pdf.ps1` | output PDF open in a locking viewer | `ERROR: <pdf> is open in another program. Close it and run the command again.` | 1 |
 | `pdf.ps1` | no JDK 21+ | `ERROR: Java 21 or newer was not found. Install it with: winget install ...` | 1 |
 | `pdf.ps1` | Maven build fails | `ERROR: Build failed. See the messages above.` | 1 |

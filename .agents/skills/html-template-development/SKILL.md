@@ -1,6 +1,6 @@
 ---
 name: html-template-development
-description: Add a new HTML statement template or edit an existing one (content, tables, sections, pages, CSS, images, fonts) in samples/. Includes importing templates from the Spring Boot project.
+description: Add a new HTML statement template or edit an existing one (content, tables, sections, pages, CSS, images, fonts) in templates/. Includes importing templates from the Spring Boot project.
 ---
 
 # HTML template development
@@ -19,16 +19,16 @@ and fonts. A PDF that looks wrong is [pdf-layout-fix](../pdf-layout-fix/SKILL.md
 
 ## Add new
 
-1. Name it `<bank>_<segment>_<variant>[_<part>].html` in `samples/` ([conventions.md#naming](../../docs/conventions.md#naming)).
+1. Name it `<bank>_<segment>_<variant>[_<part>].html` in `templates/` ([conventions.md#naming](../../docs/conventions.md#naming)).
 2. Copy the `<head>` and `<style>` of the closest existing template of the same family
    ([html-templates.md#anatomy](../../docs/html-templates.md#anatomy)): corporate statement for
    statements with a repeating banner, retail end page for static end pages, `invoice.html` for
    anything non-KVB. Delete CSS rules the new file won't use.
 3. Mark each page `<!-- Final Page N/M -->` above `<div class="page">`.
-4. Images go in `samples/assets/images/<bank>_individual/` (create the folder for a new bank) and are
+4. Images go in `templates/assets/images/<bank>_individual/` (create the folder for a new bank) and are
    referenced as `assets/images/<bank>_individual/<file>`. Check the real file extension on disk.
 5. Fonts: use `font-family: "Arial", sans-serif` and the two `@font-face` rules from the anatomy. A
-   new font family needs one file per weight/style in `samples/assets/fonts/`.
+   new font family needs one file per weight/style in `templates/assets/fonts/`.
 6. Imported from the Spring Boot project: apply
    [html-templates.md#incoming-templates](../../docs/html-templates.md#incoming-templates). Keep all
    FreeMarker syntax as it is.
@@ -63,7 +63,7 @@ Run [docs-maintenance](../docs-maintenance/SKILL.md). Usual rows: new template, 
 ## Done when
 
 - The requested change is in the live copy, and no FreeMarker syntax changed (compare with
-  `git diff -- samples/<name>.html`).
+  `git diff -- templates/<name>.html`).
 - pdf-verification passes for the template and any changed sibling.
 - New templates have a catalogue row; changed ones have an updated row if numbers changed.
 - docs-maintenance step done, or no row in the impact map applies.

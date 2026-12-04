@@ -4,7 +4,7 @@
 
 pdf-generator turns single-file HTML documents (HTML plus CSS in one `<style>` block) into PDFs. The
 documents are bank statement templates (KVB corporate and retail) and one demo invoice, stored in
-`samples/` with their images and fonts in `samples/assets/`. The converter is iText pdfHTML wrapped in
+`templates/` with their images and fonts in `templates/assets/`. The converter is iText pdfHTML wrapped in
 a small Java CLI. `.\pdf <name>` builds the CLI when needed, converts, and opens the PDF. Production
 renders the same templates with the same engine and settings, so a PDF that is correct here is correct
 in production. The KVB templates contain FreeMarker placeholders (`${...}`, `<#list>`); production fills
@@ -19,7 +19,7 @@ Run from the repo root `d:\LEARNING\pdf-generator`.
 | Convert, inspect, don't open | `.\pdf <name> -NoOpen -Inspect` |
 | Same, plus page text | `.\pdf <name> -NoOpen -Text` |
 | Build and run all tests | `.\mvnw.cmd -B -ntp package` |
-| List documents in `samples\` | `.\pdf` |
+| List documents in `templates\` | `.\pdf` |
 
 Agent shells hang on these commands unless stdin is closed. See
 [cli-and-scripts.md#running-from-an-agent-shell](cli-and-scripts.md#running-from-an-agent-shell).

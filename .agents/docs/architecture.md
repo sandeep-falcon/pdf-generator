@@ -16,8 +16,8 @@ flowchart LR
     APP --> INSP[PdfInspector]
     CONV -->|HtmlConverter.convertToPdf| ITEXT[iText pdfHTML 6.3.4<br/>Core 9.8.1]
     INSP -->|PdfReader, PdfTextExtractor| ITEXT
-    HTML[samples/name.html] --> CONV
-    ASSETS[samples/assets/fonts, images] --> CONV
+    HTML[templates/name.html] --> CONV
+    ASSETS[templates/assets/fonts, images] --> CONV
     CONV --> PDF[output/name.pdf]
     PDF --> INSP
 ```
@@ -31,7 +31,7 @@ flowchart LR
 | Inspector | `src/main/java/.../PdfInspector.java` | Reads a PDF back and reports pages, fonts, images, text. |
 | Logging config | `src/main/resources/simplelogger.properties` | Shows iText warnings on the console (level `warn`). |
 | Build | `pom.xml`, `mvnw.cmd`, `.mvn/wrapper/` | Compiles, tests, shades everything into one runnable jar. |
-| Documents | `samples/*.html`, `samples/assets/` | The templates and the files they reference. |
+| Documents | `templates/*.html`, `templates/assets/` | The templates and the files they reference. |
 | Output | `output/` | Generated PDFs. Ignored by git, like `target/` and `*.pdf`. |
 
 Java package: `com.example.pdfgenerator`. Class details are in [java-converter.md](java-converter.md).

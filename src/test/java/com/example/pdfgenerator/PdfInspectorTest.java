@@ -15,8 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class PdfInspectorTest {
 
-    // Maven runs tests from the project root, where the samples folder lives.
-    private static final Path SAMPLES = Path.of("samples");
+    // Maven runs tests from the project root, where the templates folder lives.
+    private static final Path TEMPLATES = Path.of("templates");
 
     private final HtmlToPdfConverter converter = new HtmlToPdfConverter();
     private final PdfInspector inspector = new PdfInspector();
@@ -27,7 +27,7 @@ class PdfInspectorTest {
     @Test
     void reportsPagesFontsAndImagesOfTheInvoiceSample() throws IOException {
         Path pdf = tempDir.resolve("invoice.pdf");
-        converter.convert(SAMPLES.resolve("invoice.html"), pdf);
+        converter.convert(TEMPLATES.resolve("invoice.html"), pdf);
 
         PdfInspector.Report report = inspector.inspect(pdf, false);
 
@@ -43,7 +43,7 @@ class PdfInspectorTest {
     @Test
     void reportsFontNamesWithoutTheSubsetPrefix() throws IOException {
         Path fonts = Files.createDirectories(tempDir.resolve(HtmlToPdfConverter.FONTS_DIR));
-        Files.copy(SAMPLES.resolve("assets/fonts/ARIALBD.TTF"), fonts.resolve("ARIALBD.TTF"));
+        Files.copy(TEMPLATES.resolve("assets/fonts/ARIALBD.TTF"), fonts.resolve("ARIALBD.TTF"));
         Path html = tempDir.resolve("bold.html");
         Files.writeString(html, "<p style=\"font-family: Arial; font-weight: bold\">Bold Arial</p>");
         Path pdf = tempDir.resolve("bold.pdf");

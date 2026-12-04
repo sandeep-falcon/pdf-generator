@@ -6,12 +6,12 @@
 .DESCRIPTION
     Run it through pdf.cmd in the project folder:
 
-        .\pdf kvb_retail_honour_end_page          (a file in samples\, .html optional)
-        .\pdf samples\invoice.html                (or any path to an HTML file)
+        .\pdf kvb_retail_honour_end_page          (a file in templates\, .html optional)
+        .\pdf templates\invoice.html              (or any path to an HTML file)
         .\pdf invoice -NoOpen                     (don't open the PDF afterwards)
         .\pdf invoice -NoOpen -Inspect            (also print pages, fonts and image counts)
         .\pdf invoice -NoOpen -Text               (same, plus the text of each page)
-        .\pdf                                     (show usage and the documents in samples\)
+        .\pdf                                     (show usage and the documents in templates\)
 #>
 param(
     [Parameter(Position = 0)]
@@ -24,7 +24,7 @@ param(
 
 # This script must also run on Windows PowerShell 5.1, so it avoids PowerShell 7-only syntax.
 $repo = Split-Path -Parent $PSScriptRoot
-$samples = Join-Path $repo 'samples'
+$templates = Join-Path $repo 'templates'
 $outputDir = Join-Path $repo 'output'
 $jar = Join-Path $repo 'target\pdf-generator.jar'
 $minJavaVersion = 21
@@ -32,13 +32,13 @@ $minJavaVersion = 21
 function Show-Usage {
     Write-Host 'Usage: .\pdf <document> [-NoOpen] [-Inspect] [-Text]'
     Write-Host ''
-    Write-Host '  <document>  name of a file in samples\ (with or without .html), or a path to an HTML file'
+    Write-Host '  <document>  name of a file in templates\ (with or without .html), or a path to an HTML file'
     Write-Host '  -NoOpen     do not open the PDF after creating it'
     Write-Host '  -Inspect    print one line per page with its fonts and image count'
     Write-Host '  -Text       like -Inspect, and also print the text of each page'
     Write-Host ''
-    Write-Host 'Documents in samples\:'
-    Get-ChildItem -Path $samples -Filter *.html | ForEach-Object { Write-Host "  $($_.BaseName)" }
+    Write-Host 'Documents in templates\:'
+    Get-ChildItem -Path $templates -Filter *.html | ForEach-Object { Write-Host "  $($_.BaseName)" }
 }
 
 function Fail([string]$message) {
@@ -107,14 +107,14 @@ if ($Help -or $Document -in @('--help', '/?')) { Show-Usage; exit 0 }
 if (-not $Document) { Show-Usage; exit 2 }
 
 $html = $null
-foreach ($candidate in @($Document, (Join-Path $samples $Document), (Join-Path $samples "$Document.html"))) {
+foreach ($candidate in @($Document, (Join-Path $templates $Document), (Join-Path $templates "$Document.html"))) {
     if (Test-Path -LiteralPath $candidate -PathType Leaf) {
         $html = (Resolve-Path -LiteralPath $candidate).Path
         break
     }
 }
 if (-not $html) {
-    Write-Host "ERROR: Can't find '$Document' (looked in the current folder and in samples\)." -ForegroundColor Red
+    Write-Host "ERROR: Can't find '$Document' (looked in the current folder and in templates\)." -ForegroundColor Red
     Write-Host ''
     Show-Usage
     exit 1
