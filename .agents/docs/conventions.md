@@ -23,6 +23,23 @@ file, and production expects the same layout.
 - Image files: lower snake case with the bank prefix where it exists (`kvb_retail_footer.jpg`). Keep
   the real extension; check it on disk, because templates have referenced `.png` for `.jpg` files.
 - Fonts: keep vendor file names (`ARIAL.TTF`, `ARIALBD.TTF`, italic would be `ARIALI.TTF`).
+- Template and image names are fixed by the production Spring Boot project, which uses the same
+  files. Don't rename them, even the odd ones, unless the user changes production too: the
+  `*_individual` folders also hold corporate images, `kvb_eternis.png` lacks the `kvb_retail_`
+  prefix, `signature.jpg` has no bank prefix, `repayement_banner.jpg` is misspelt, and
+  `clou_banner.jpg` is an unclear name.
+- Java: package `dev.pdfgenerator`, the same as the Maven groupId. Classes in PascalCase,
+  constants in UPPER_SNAKE_CASE, test methods describe the behaviour in camelCase.
+- PowerShell functions use an approved verb in Verb-Noun form (`Get-Verb` lists them), e.g.
+  `Find-JavaHome`, `Stop-WithError`.
+
+## Repository files
+
+- `.gitattributes`: `* text=auto` stores text with LF; `*.cmd` stays CRLF, `mvnw` stays LF; fonts,
+  images and PDFs are `binary`. Add new binary asset types there.
+- `.editorconfig`: UTF-8, 4-space indentation everywhere. Trailing-whitespace trimming and a final
+  newline only for `*.java`, `*.xml`, `*.ps1` and `*.properties`; templates and Markdown are
+  excluded so saving them doesn't touch lines nobody edited.
 
 ## HTML and CSS style
 

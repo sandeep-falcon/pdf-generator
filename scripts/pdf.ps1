@@ -41,7 +41,7 @@ function Show-Usage {
     Get-ChildItem -Path $templates -Filter *.html | ForEach-Object { Write-Host "  $($_.BaseName)" }
 }
 
-function Fail([string]$message) {
+function Stop-WithError([string]$message) {
     Write-Host "ERROR: $message" -ForegroundColor Red
     exit 1
 }
@@ -122,13 +122,13 @@ if (-not $html) {
 
 $pdf = Join-Path $outputDir ([IO.Path]::GetFileNameWithoutExtension($html) + '.pdf')
 if (Test-FileLocked $pdf) {
-    Fail "$pdf is open in another program. Close it and run the command again."
+    Stop-WithError "$pdf is open in another program. Close it and run the command again."
 }
 
 # --- 2. Find Java ------------------------------------------------------------------------------
 $javaHome = Find-JavaHome
 if (-not $javaHome) {
-    Fail "Java $minJavaVersion or newer was not found. Install it with: winget install EclipseAdoptium.Temurin.25.JDK"
+    Stop-WithError "Java $minJavaVersion or newer was not found. Install it with: winget install EclipseAdoptium.Temurin.25.JDK"
 }
 $env:JAVA_HOME = $javaHome
 $env:Path = (Join-Path $javaHome 'bin') + ';' + $env:Path
@@ -144,7 +144,7 @@ if (Test-BuildNeeded) {
     } finally {
         Pop-Location
     }
-    if ($buildExit -ne 0) { Fail 'Build failed. See the messages above.' }
+    if ($buildExit -ne 0) { Stop-WithError 'Build failed. See the messages above.' }
 }
 
 # --- 4. Convert --------------------------------------------------------------------------------

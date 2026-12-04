@@ -1,0 +1,19 @@
+# Editor settings shared by every IDE (https://editorconfig.org).
+root = true
+
+[*]
+charset = utf-8
+indent_style = space
+indent_size = 4
+
+# Code files only. Templates and Markdown are left out on purpose, so saving a template doesn't
+# trim whitespace on lines you didn't edit (templates are copied to and from production).
+[*.{java,xml,ps1,properties}]
+trim_trailing_whitespace = true
+insert_final_newline = true
+
+[*.cmd]
+end_of_line = crlf
+
+[mvnw]
+end_of_line = lf

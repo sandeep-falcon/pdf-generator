@@ -39,7 +39,7 @@ Parameters: `-Document` (position 0), switches `-NoOpen`, `-Inspect`, `-Text` (i
 | Function | Purpose |
 |----------|---------|
 | `Show-Usage` | Usage text and the base names of `templates\*.html`. |
-| `Fail` | Prints `ERROR: <message>` in red, exits 1. |
+| `Stop-WithError` | Prints `ERROR: <message>` in red, exits 1. |
 | `Get-JavaMajorVersion` | Reads `JAVA_VERSION` from a JDK's `release` file; `1.8.0` style maps to 8. |
 | `Find-JavaHome` | First JDK ≥ 21 among `JAVA_HOME` (process, User, Machine), `java.exe` on `PATH`, `C:\Program Files\{Eclipse Adoptium,Java,Microsoft}\jdk*`. Sets `JAVA_HOME` and `PATH` for the run. |
 | `Test-BuildNeeded` | True if the jar is missing or older than `pom.xml` or any file under `src\main`. |

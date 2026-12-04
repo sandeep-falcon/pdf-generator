@@ -1,6 +1,6 @@
 # Java code
 
-All classes are in `src/main/java/com/example/pdfgenerator/`, package `com.example.pdfgenerator`.
+All classes are in `src/main/java/dev/pdfgenerator/`, package `dev.pdfgenerator`.
 Every class is `final`. Members that tests need are package-private, not public.
 
 ## HtmlToPdfConverter

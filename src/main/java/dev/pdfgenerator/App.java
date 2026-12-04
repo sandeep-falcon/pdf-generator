@@ -1,4 +1,4 @@
-package com.example.pdfgenerator;
+package dev.pdfgenerator;
 
 import java.io.IOException;
 import java.io.PrintStream;
@@ -23,7 +23,7 @@ public final class App {
     static final String TEXT = "--text";
 
     private static final int OK = 0;
-    private static final int CONVERSION_FAILED = 1;
+    private static final int FAILURE = 1;
     private static final int BAD_USAGE = 2;
 
     private App() {
@@ -58,7 +58,7 @@ public final class App {
             new HtmlToPdfConverter().convert(input, output);
         } catch (IOException | RuntimeException e) {
             System.err.println("Conversion failed: " + e.getMessage());
-            return CONVERSION_FAILED;
+            return FAILURE;
         }
         out.println("PDF created: " + output.toAbsolutePath().normalize());
         return OK;
@@ -76,7 +76,7 @@ public final class App {
             out.print(formatReport(new PdfInspector().inspect(Path.of(args[1]), includeText)));
         } catch (IOException | RuntimeException e) {
             System.err.println("Inspection failed: " + e.getMessage());
-            return CONVERSION_FAILED;
+            return FAILURE;
         }
         return OK;
     }

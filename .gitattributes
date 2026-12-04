@@ -1,3 +1,15 @@
+# Store text files with LF line endings in git; each checkout converts them to the platform's style.
+* text=auto
+
 # Keep shell scripts runnable on Linux/macOS and batch files runnable on Windows.
 /mvnw text eol=lf
 *.cmd text eol=crlf
+
+# Fonts, images and PDFs are binary: never convert line endings or show text diffs.
+*.ttf binary
+*.TTF binary
+*.otf binary
+*.jpg binary
+*.jpeg binary
+*.png binary
+*.pdf binary

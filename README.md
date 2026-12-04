@@ -169,7 +169,7 @@ pdfHTML has its own layout engine and doesn't run a browser, so keep these point
 new HtmlToPdfConverter().convert(Path.of("templates/invoice.html"), Path.of("output/invoice.pdf"));
 ```
 
-See [`HtmlToPdfConverter.java`](src/main/java/com/example/pdfgenerator/HtmlToPdfConverter.java).
+See [`HtmlToPdfConverter.java`](src/main/java/dev/pdfgenerator/HtmlToPdfConverter.java).
 
 ## Project layout
 
@@ -177,7 +177,8 @@ See [`HtmlToPdfConverter.java`](src/main/java/com/example/pdfgenerator/HtmlToPdf
 pdf.cmd                                     One-step command: .\pdf <document>
 scripts/pdf.ps1                             What pdf.cmd runs
 pom.xml                                     Maven build: dependencies and the runnable-jar setup
-src/main/java/com/example/pdfgenerator/
+.editorconfig, .gitattributes               Editor settings and line-ending rules for every IDE and git
+src/main/java/dev/pdfgenerator/
     App.java                                Command-line entry point
     HtmlToPdfConverter.java                 HTML -> PDF conversion with iText pdfHTML
     PdfInspector.java                       Reads a PDF back: pages, fonts, images, text (--inspect)

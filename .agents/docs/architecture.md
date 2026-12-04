@@ -34,7 +34,7 @@ flowchart LR
 | Documents | `templates/*.html`, `templates/assets/` | The templates and the files they reference. |
 | Output | `output/` | Generated PDFs. Ignored by git, like `target/` and `*.pdf`. |
 
-Java package: `com.example.pdfgenerator`. Class details are in [java-converter.md](java-converter.md).
+Java package: `dev.pdfgenerator` (same as the Maven groupId). Class details are in [java-converter.md](java-converter.md).
 
 ## Design decisions
 

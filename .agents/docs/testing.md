@@ -1,6 +1,6 @@
 # Testing
 
-JUnit Jupiter 6 (via the `junit-bom`), in `src/test/java/com/example/pdfgenerator/`.
+JUnit Jupiter 6 (via the `junit-bom`), in `src/test/java/dev/pdfgenerator/`.
 
 Run: `.\mvnw.cmd -B -ntp package` from the repo root (see
 [cli-and-scripts.md#running-from-an-agent-shell](cli-and-scripts.md#running-from-an-agent-shell)).

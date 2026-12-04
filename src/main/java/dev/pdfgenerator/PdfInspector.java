@@ -1,4 +1,4 @@
-package com.example.pdfgenerator;
+package dev.pdfgenerator;
 
 import com.itextpdf.kernel.pdf.PdfDictionary;
 import com.itextpdf.kernel.pdf.PdfDocument;

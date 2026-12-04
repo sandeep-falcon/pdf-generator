@@ -1,4 +1,4 @@
-package com.example.pdfgenerator;
+package dev.pdfgenerator;
 
 import com.itextpdf.html2pdf.ConverterProperties;
 import com.itextpdf.html2pdf.HtmlConverter;
