@@ -56,6 +56,26 @@ Constraints when editing the script:
 - Use `-LiteralPath` for file paths, because paths can contain `[` `]`.
 - The build skips tests on purpose, for speed. Tests run with `.\mvnw.cmd package`.
 
+## pdf (macOS and Linux)
+
+POSIX `sh` port of `pdf.ps1`, run as `./pdf <document> [-NoOpen] [-Inspect] [-Text]`. On macOS,
+`.\pdf` can't work: zsh drops the backslash and looks for `.pdf`. Same steps and exit codes as
+`pdf.ps1`, with these differences:
+
+- Flags are case-insensitive; `--no-open`, `--inspect`, `--text`, `--help`/`-h` also work. An unknown
+  option or a second document prints usage and exits 2.
+- Java search order: `JAVA_HOME`, `/usr/libexec/java_home -v 21+` (macOS), the `java.home` of `java`
+  on `PATH`, then `/Library/Java/JavaVirtualMachines/*`, Homebrew `openjdk*`, `/usr/lib/jvm/*`.
+  Version check reads the JDK `release` file, like `Get-JavaMajorVersion`.
+- Staleness check: `find pom.xml src/main -newer target/pdf-generator.jar`. Build runs
+  `sh ./mvnw -q -B -ntp package -DskipTests`, so it doesn't need `mvnw`'s executable bit.
+- No locked-file check (macOS and Linux viewers don't lock files). Opens with `open` (macOS) or
+  `xdg-open` (Linux).
+
+Constraints: POSIX `sh` only (macOS `/bin/sh`), ASCII, LF line endings (`.gitattributes`:
+`/pdf text eol=lf`), git mode `100755`. Keep it in step with `pdf.ps1` when either changes. Tested on
+Windows through Git Bash (usage, errors, convert, `-Inspect`, auto-build); not yet run on a Mac.
+
 ## Running from an agent shell
 
 These were needed in the Kiro agent shell on this machine:

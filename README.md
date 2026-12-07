@@ -80,6 +80,18 @@ If the PDF is still open in a viewer that locks files (such as Adobe Reader), th
 first. The logic lives in [`scripts/pdf.ps1`](scripts/pdf.ps1). [`pdf.cmd`](pdf.cmd) runs it, so it works even
 where PowerShell scripts are blocked.
 
+**On macOS or Linux** use `./pdf` with a forward slash. `.\pdf` doesn't work there: the shell reads it
+as `.pdf`. The flags are the same:
+
+```sh
+cd ~/path/to/pdf-generator
+./pdf kvb_retail_honour_end_page
+./pdf invoice -NoOpen -Inspect
+```
+
+It needs JDK 21+ (on a Mac: `brew install --cask temurin`). If you get `permission denied`, run
+`chmod +x pdf` once. The logic lives in the [`pdf`](pdf) shell script.
+
 The sections below cover the manual steps the command runs for you.
 
 ## Requirements
@@ -176,6 +188,7 @@ See [`HtmlToPdfConverter.java`](src/main/java/dev/pdfgenerator/HtmlToPdfConverte
 ```
 pdf.cmd                                     One-step command: .\pdf <document>
 scripts/pdf.ps1                             What pdf.cmd runs
+pdf                                         Same command for macOS/Linux: ./pdf <document>
 pom.xml                                     Maven build: dependencies and the runnable-jar setup
 .editorconfig, .gitattributes               Editor settings and line-ending rules for every IDE and git
 src/main/java/dev/pdfgenerator/

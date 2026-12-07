@@ -26,6 +26,7 @@ flowchart LR
 |-----------|------|----------------|
 | One-step command | `pdf.cmd` | Runs `scripts\pdf.ps1` with `-ExecutionPolicy Bypass` and passes all arguments through. |
 | Orchestration script | `scripts/pdf.ps1` | Resolves the document, finds Java, rebuilds the jar when stale, converts, inspects, opens the PDF. |
+| macOS/Linux command | `pdf` | POSIX `sh` port of `pdf.ps1` for `./pdf <name>` ([details](cli-and-scripts.md#pdf-macos-and-linux)). |
 | CLI entry point | `src/main/java/.../App.java` | Parses arguments, picks convert or `--inspect` mode, maps results to exit codes. |
 | Converter | `src/main/java/.../HtmlToPdfConverter.java` | Configures pdfHTML (base URI, fonts) and writes the PDF. |
 | Inspector | `src/main/java/.../PdfInspector.java` | Reads a PDF back and reports pages, fonts, images, text. |
@@ -49,6 +50,7 @@ Java package: `dev.pdfgenerator` (same as the Maven groupId). Class details are 
 | `pdf.cmd` wraps `pdf.ps1` | Windows PowerShell 5.1 execution policy is `Restricted` on this machine; `-ExecutionPolicy Bypass` applies to this one script only. |
 | `pdf.ps1` is Windows PowerShell 5.1 compatible and ASCII only | `pdf.cmd` starts `powershell.exe` (5.1), not `pwsh`. 5.1 reads a script without a BOM in the ANSI code page, so non-ASCII characters are misread. |
 | `pdf.ps1` finds Java itself | Terminals started before Java was installed have a stale `PATH`. |
+| `pdf` is plain `sh`, not a `pwsh` wrapper | macOS doesn't ship PowerShell, and zsh reads `.\pdf` as `.pdf`, so Mac users need `./pdf` with no extra install. |
 | Rebuild only when `pom.xml` or `src/main/**` is newer than the jar | Editing HTML, CSS, images or fonts never needs a build. |
 | `--inspect` in the same jar | Agents and the user can check a PDF without a viewer or extra tools. |
 

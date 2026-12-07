@@ -3,6 +3,7 @@
 
 # Keep shell scripts runnable on Linux/macOS and batch files runnable on Windows.
 /mvnw text eol=lf
+/pdf text eol=lf
 *.cmd text eol=crlf
 
 # Fonts, images and PDFs are binary: never convert line endings or show text diffs.

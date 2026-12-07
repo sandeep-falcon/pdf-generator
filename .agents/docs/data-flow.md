@@ -65,6 +65,9 @@ sequenceDiagram
 | pdfHTML | missing image, bad CSS, odd table | `WARN`/`ERROR <Class> - ...` on the console, PDF still written | 0 |
 | `PdfInspector` | PDF missing or unreadable | `Inspection failed: PDF file not found: <path>` | 1 |
 
+The macOS/Linux `pdf` script has the same rows except the locked-viewer one, with `templates/` and a
+`brew install --cask temurin` hint ([details](cli-and-scripts.md#pdf-macos-and-linux)).
+
 `pdf.ps1` passes the Java exit code through. Console warnings don't change the exit code, so a run
 can exit 0 and still be wrong. [pdf-verification](../skills/pdf-verification/SKILL.md) covers how to
 read them.
