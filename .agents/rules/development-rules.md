@@ -13,8 +13,9 @@ Short and binding. Each rule links to its reason; open the link only when you ne
    `assets/...` paths ([conventions](../docs/conventions.md#file-layout)).
 4. Follow the existing classes and inline styles of the same file for new content
    ([house style](../docs/html-templates.md#house-style)).
-5. Keep `scripts/pdf.ps1` Windows PowerShell 5.1 compatible and ASCII only
-   ([cli](../docs/cli-and-scripts.md#scriptspdfps1)).
+5. Everything must work on Windows, macOS and Linux. A launcher change goes into both
+   `scripts/pdf.ps1` (PowerShell 5.1, ASCII) and `pdf` (POSIX `sh`, ASCII, LF) in the same change
+   ([cross-platform](../docs/conventions.md#cross-platform), [cli](../docs/cli-and-scripts.md#scriptspdfps1)).
 6. Change `html2pdf.version` and `itext.version` together, to a compatible pair
    ([pinning](../docs/architecture.md#dependency-pinning)).
 7. Write or update a test for every Java change, and keep public behaviour unless asked
@@ -35,7 +36,7 @@ Short and binding. Each rule links to its reason; open the link only when you ne
 
 ## Before finishing
 
-14. Java, `pom.xml` or resources changed: `.\mvnw.cmd -B -ntp package` shows `BUILD SUCCESS` and
+14. Java, `pom.xml` or resources changed: `.\mvnw.cmd -B -ntp package` (`./mvnw` on macOS/Linux) shows `BUILD SUCCESS` and
     `Failures: 0, Errors: 0`.
 15. A template or asset changed: run [pdf-verification](../skills/pdf-verification/SKILL.md) on it and
     on affected siblings. Any `WARN`/`ERROR` not in the catalogue's "Known warnings" is a failure.

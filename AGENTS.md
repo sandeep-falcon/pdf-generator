@@ -1,7 +1,7 @@
 # Agent guide: pdf-generator
 
 Java 21 / Maven CLI that converts single-file HTML statement templates (CSS in `<style>`) to PDF with
-iText pdfHTML. Windows, PowerShell. No web framework.
+iText pdfHTML. Cross-platform: Windows (PowerShell), macOS and Linux (`sh`). No web framework.
 
 Read in this order and stop as soon as you have what you need:
 

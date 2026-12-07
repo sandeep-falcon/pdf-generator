@@ -33,6 +33,26 @@ file, and production expects the same layout.
 - PowerShell functions use an approved verb in Verb-Noun form (`Get-Verb` lists them), e.g.
   `Find-JavaHome`, `Stop-WithError`.
 
+## Cross-platform
+
+The project is built for Windows, macOS and Linux equally. Every change must work on all three.
+
+- Launchers: `pdf.cmd` → `scripts/pdf.ps1` on Windows, `pdf` (POSIX `sh`) on macOS and Linux. Change
+  both together, with the same flags, messages and exit codes. Only genuinely platform-specific steps
+  differ (locked-file check, the PDF opener, Java search paths)
+  ([cli-and-scripts.md](cli-and-scripts.md#pdf-macos-and-linux)).
+- Java: build paths with `Path.of`/`resolve`; never hard-code `\` or `/` separators, drive letters
+  or absolute machine paths. Don't shell out to platform commands. Read and write files as UTF-8
+  explicitly.
+- File names are case-sensitive on Linux: references in templates must match the on-disk name
+  exactly (`assets/fonts/ARIAL.TTF`, not `arial.ttf`).
+- Tests use `@TempDir` and relative paths only, so they pass on every platform.
+- Line endings follow `.gitattributes`. A new shell script gets an `eol=lf` line, a new `.cmd` stays
+  CRLF.
+- README and docs give the command for both shells (`.\pdf` / `./pdf`, `.\mvnw.cmd` / `./mvnw`).
+- On a Windows machine, macOS and Linux behaviour can only be partly checked (Git Bash runs `pdf`).
+  Report what was not verified.
+
 ## Repository files
 
 - `.gitattributes`: `* text=auto` stores text with LF; `*.cmd` stays CRLF, `mvnw` stays LF; fonts,
