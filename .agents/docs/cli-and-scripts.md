@@ -74,7 +74,8 @@ POSIX `sh` port of `pdf.ps1`, run as `./pdf <document> [-NoOpen] [-Inspect] [-Te
 
 Constraints: POSIX `sh` only (macOS `/bin/sh`), ASCII, LF line endings (`.gitattributes`:
 `/pdf text eol=lf`), git mode `100755`. Keep it in step with `pdf.ps1` when either changes. Tested on
-Windows through Git Bash (usage, errors, convert, `-Inspect`, auto-build); not yet run on a Mac.
+Windows through Git Bash (usage, errors, convert, `-Inspect`, auto-build); the user confirmed
+`./pdf kvb_retail_honour_end_page` works on their Mac.
 
 ## Running from an agent shell
 
