@@ -1,0 +1,165 @@
+#!/bin/sh
+# Converts an HTML document to PDF in one step on macOS and Linux: finds Java, builds the
+# converter if needed, converts the document into output/, and opens the PDF.
+# The Windows equivalent is pdf.cmd (scripts/pdf.ps1). Run "./pdf" with no arguments for usage.
+#
+#   ./pdf kvb_retail_honour_end_page      (a file in templates/, .html optional)
+#   ./pdf templates/invoice.html          (or any path to an HTML file)
+#   ./pdf invoice -NoOpen                 (don't open the PDF afterwards)
+#   ./pdf invoice -NoOpen -Inspect        (also print pages, fonts and image counts)
+#   ./pdf invoice -NoOpen -Text           (same, plus the text of each page)
+
+repo=$(cd "$(dirname "$0")" && pwd)
+templates="$repo/templates"
+output_dir="$repo/output"
+jar="$repo/target/pdf-generator.jar"
+min_java_version=21
+
+show_usage() {
+    echo 'Usage: ./pdf <document> [-NoOpen] [-Inspect] [-Text]'
+    echo ''
+    echo '  <document>  name of a file in templates/ (with or without .html), or a path to an HTML file'
+    echo '  -NoOpen     do not open the PDF after creating it'
+    echo '  -Inspect    print one line per page with its fonts and image count'
+    echo '  -Text       like -Inspect, and also print the text of each page'
+    echo ''
+    echo 'Documents in templates/:'
+    for f in "$templates"/*.html; do
+        [ -f "$f" ] && echo "  $(basename "$f" .html)"
+    done
+}
+
+stop_with_error() {
+    printf '\033[31mERROR: %s\033[0m\n' "$1" >&2
+    exit 1
+}
+
+# Prints the major Java version of a JDK folder (e.g. 25), or 0 if it can't be read.
+java_major_version() {
+    version=$(sed -n 's/^JAVA_VERSION="\([^"]*\)".*/\1/p' "$1/release" 2>/dev/null | head -n 1)
+    case "$version" in
+        '') echo 0 ;;
+        1.*) echo "$version" | cut -d. -f2 ;;   # old style: 1.8.0 means Java 8
+        *) echo "$version" | cut -d. -f1 | cut -d- -f1 | cut -d+ -f1 ;;
+    esac
+}
+
+# Lists candidate JDK folders, one per line, most specific first.
+java_home_candidates() {
+    [ -n "$JAVA_HOME" ] && echo "$JAVA_HOME"
+    if [ -x /usr/libexec/java_home ]; then
+        /usr/libexec/java_home -v "$min_java_version+" 2>/dev/null
+    fi
+    if command -v java >/dev/null 2>&1; then
+        java -XshowSettings:properties -version 2>&1 | sed -n 's/^ *java.home = //p'
+    fi
+    for d in /Library/Java/JavaVirtualMachines/*/Contents/Home \
+             /opt/homebrew/opt/openjdk*/libexec/openjdk.jdk/Contents/Home \
+             /usr/local/opt/openjdk*/libexec/openjdk.jdk/Contents/Home \
+             /usr/lib/jvm/*; do
+        [ -d "$d" ] && echo "$d"
+    done
+}
+
+find_java_home() {
+    java_home_candidates | while IFS= read -r candidate; do
+        candidate=${candidate%/}
+        if [ -x "$candidate/bin/java" ] &&
+           [ "$(java_major_version "$candidate")" -ge "$min_java_version" ]; then
+            echo "$candidate"
+            break
+        fi
+    done
+}
+
+# The jar must be rebuilt when it is missing or older than the Java code or pom.xml.
+build_needed() {
+    [ -f "$jar" ] || return 0
+    [ -n "$(find "$repo/pom.xml" "$repo/src/main" -type f -newer "$jar" 2>/dev/null | head -n 1)" ]
+}
+
+# --- 1. Read the arguments (same flags as the Windows script, any letter case) -----------------
+document=''
+no_open=0
+inspect=0
+text=0
+for arg in "$@"; do
+    case "$(echo "$arg" | tr '[:upper:]' '[:lower:]')" in
+        -noopen|--no-open) no_open=1 ;;
+        -inspect|--inspect) inspect=1 ;;
+        -text|--text) text=1 ;;
+        -help|--help|-h) show_usage; exit 0 ;;
+        -*) echo "ERROR: Unknown option '$arg'." >&2; echo ''; show_usage; exit 2 ;;
+        *)
+            if [ -n "$document" ]; then
+                echo "ERROR: Only one document can be converted at a time." >&2; echo ''; show_usage; exit 2
+            fi
+            document=$arg ;;
+    esac
+done
+if [ -z "$document" ]; then show_usage; exit 2; fi
+
+# --- 2. Work out which HTML file to convert ----------------------------------------------------
+html=''
+for candidate in "$document" "$templates/$document" "$templates/$document.html"; do
+    if [ -f "$candidate" ]; then
+        html="$(cd "$(dirname "$candidate")" && pwd)/$(basename "$candidate")"
+        break
+    fi
+done
+if [ -z "$html" ]; then
+    printf "\033[31mERROR: Can't find '%s' (looked in the current folder and in templates/).\033[0m\n" "$document" >&2
+    echo ''
+    show_usage
+    exit 1
+fi
+name=$(basename "$html")
+pdf="$output_dir/${name%.*}.pdf"
+
+# --- 3. Find Java ------------------------------------------------------------------------------
+java_home=$(find_java_home)
+if [ -z "$java_home" ]; then
+    if [ "$(uname -s)" = Darwin ]; then
+        stop_with_error "Java $min_java_version or newer was not found. Install it with: brew install --cask temurin"
+    fi
+    stop_with_error "Java $min_java_version or newer was not found. Install a JDK $min_java_version+ (for example Eclipse Temurin) and try again."
+fi
+JAVA_HOME=$java_home
+PATH="$java_home/bin:$PATH"
+export JAVA_HOME PATH
+java="$java_home/bin/java"
+
+# --- 4. Build the converter if needed ----------------------------------------------------------
+if build_needed; then
+    echo 'Building the converter (first run, or the Java code changed)...'
+    # Run mvnw through sh, so it works even when the file lost its executable bit.
+    (cd "$repo" && sh ./mvnw -q -B -ntp package -DskipTests) || stop_with_error 'Build failed. See the messages above.'
+fi
+
+# --- 5. Convert --------------------------------------------------------------------------------
+echo "Converting $html"
+"$java" -jar "$jar" "$html" "$pdf" || exit $?
+
+# --- 6. Inspect the PDF (optional) -------------------------------------------------------------
+if [ "$inspect" = 1 ] || [ "$text" = 1 ]; then
+    set -- -jar "$jar" --inspect "$pdf"
+    [ "$text" = 1 ] && set -- "$@" --text
+    # Reading a PDF makes iText call sun.misc.Unsafe::invokeCleaner, which Java 24+ reports with a
+    # harmless WARNING block. The flag exists from Java 23 on and silences it; older Java rejects it.
+    if [ "$(java_major_version "$java_home")" -ge 24 ]; then
+        set -- --sun-misc-unsafe-memory-access=allow "$@"
+    fi
+    "$java" "$@" || exit $?
+fi
+
+# --- 7. Open the PDF ---------------------------------------------------------------------------
+if [ "$no_open" = 0 ]; then
+    if [ "$(uname -s)" = Darwin ]; then
+        open "$pdf"
+    elif command -v xdg-open >/dev/null 2>&1; then
+        xdg-open "$pdf" >/dev/null 2>&1 &
+    else
+        echo "PDF: $pdf"
+    fi
+fi
+exit 0
