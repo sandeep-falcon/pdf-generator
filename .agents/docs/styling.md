@@ -64,7 +64,7 @@ For any property not listed here, test it with a small HTML file before using it
 
 | # | Symptom | Cause | Fix | Status |
 |---|---------|-------|-----|--------|
-| P1 | Signature or block lands in the wrong place, overlaps text, or sits outside the bordered box | `position: absolute` with no positioned ancestor is placed against the page, not the content. Retail end pages do this (`.signature { bottom: 230px }` Eternis, `310px` Honour), so the offset must be re-tuned whenever content above it changes. | Small change: re-tune `bottom`. Robust: lay out as `inline-block` columns in normal flow, like `.gst-signature-row` in the corporate templates. | verified |
+| P1 | Signature or block lands in the wrong place, overlaps text, or sits outside the bordered box | `position: absolute` with no positioned ancestor is placed against the page, not the content. Retail end pages do this (`.signature { bottom: 310px }` in Honour), so the offset must be re-tuned whenever content above it changes. | Small change: re-tune `bottom`. Robust: lay out as `inline-block` columns in normal flow, like `.gst-signature-row` in the corporate templates. | verified |
 | P2 | Text next to a table is cut off at the page bottom | An absolute block positioned relative to a container whose table splits across pages stays pinned to the table's start. | Move the block to its own page or into normal flow (P1 fix). | verified |
 | P3 | Wide gaps between words in narrow columns | `text-align: justify` | Use left alignment. | verified |
 | P4 | Italic text prints upright | No italic font file | Add `ARIALI.TTF` to `assets/fonts`, or don't use italics. | verified |
@@ -73,6 +73,6 @@ For any property not listed here, test it with a small HTML file before using it
 | P7 | Last inline-block column drops below the others | Widths + margins + whitespace ≥ 100% | Reduce a width by a few percent or remove whitespace between the elements. | documented |
 | P8 | Too much space around a table | `.list-table` has `margin-top/bottom: 8px` | Inline `margin-top: 2px; margin-bottom: 2px` on that table. | verified |
 | P9 | Overlay text not above the background image | Missing stacking | `.static-info-container-2` uses `position: absolute` + `z-index: 2` after the `<img>`. | verified |
-| P10 | `<li>` directly inside `<li>` (Eternis, corporate individual) | Invalid HTML kept from the source | Renders today; when editing that area, prefer a `div` wrapper as in Honour, and re-verify. | verified |
+| P10 | `<li>` directly inside `<li>` (corporate individual) | Invalid HTML kept from the source | Renders today; when editing that area, prefer a `div` wrapper as in Honour, and re-verify. | verified |
 | P11 | `object-fit: cover` seems to do nothing | It only matters when width and height are both set; the templates set only `width: 100%` | Leave it; set an explicit height if cropping is needed, then test. | documented |
 | P12 | Page fits locally but overflows in production | Production replaces placeholders with real, longer values and real transaction lists | Leave room; don't tune a page to the exact length of `${...}` text. | documented |

@@ -27,6 +27,8 @@ folder next to it. The converter is a small Java command-line tool built on
   opens it.
 - **Fonts without setup:** every `.ttf`/`.otf` file in `templates/assets/fonts` is registered automatically.
 - **PDF inspection:** list the fonts, image count and text of each page, without opening a viewer.
+- **All at once:** `.\pdf -All` converts every template in one run, which is handy after a CSS or
+  font change.
 - **Cross-platform:** works on Windows, macOS and Linux.
 - **No Maven install:** the Maven Wrapper downloads Maven on first use.
 
@@ -77,6 +79,11 @@ Use `.\pdf` on Windows and `./pdf` on macOS/Linux. The flags are the same on bot
 | `.\pdf invoice -NoOpen` | Converts without opening the PDF afterwards |
 | `.\pdf invoice -NoOpen -Inspect` | Also prints each page's fonts and image count |
 | `.\pdf invoice -NoOpen -Text` | Same as `-Inspect`, plus the text of each page |
+| `.\pdf -All` | Converts every document in `templates\` and opens none. Add `-Inspect` or `-Text` to check each one |
+
+With `-All`, a document that fails (or whose PDF is open in a viewer that locks it) is skipped, and the
+others are still converted. The run ends with `Converted <n> of <total> documents`, lists the failed
+names, and exits with `1` if any failed.
 
 ### What the command does
 
@@ -219,6 +226,7 @@ See [`HtmlToPdfConverter.java`](src/main/java/dev/pdfgenerator/HtmlToPdfConverte
 pdf-generator/
 ├── pdf.cmd                         Windows command: .\pdf <document>
 ├── pdf                             macOS/Linux command: ./pdf <document>
+├── .github/workflows/build.yml     CI: build, test and convert every template on Windows, macOS, Linux
 ├── scripts/
 │   └── pdf.ps1                     What pdf.cmd runs
 ├── pom.xml                         Maven build: dependencies and runnable-jar setup

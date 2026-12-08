@@ -16,7 +16,7 @@ file, and production expects the same layout.
 ## Naming
 
 - Templates: lower snake case, `<bank>_<segment>_<variant>[_<part>].html`. Existing: 
-  `kvb_corporate_individual`, `kvb_corporate_consolidated_complete`, `kvb_retail_eternis_end_page`,
+  `kvb_corporate_individual`, `kvb_corporate_consolidated_complete`,
   `kvb_retail_honour_end_page`. `invoice.html` is the generic demo and has no bank prefix.
 - Image folders: `<bank>_individual` today (`kvb_individual`, `jana_individual`), shared by every
   template of that bank.
@@ -25,8 +25,7 @@ file, and production expects the same layout.
 - Fonts: keep vendor file names (`ARIAL.TTF`, `ARIALBD.TTF`, italic would be `ARIALI.TTF`).
 - Template and image names are fixed by the production Spring Boot project, which uses the same
   files. Don't rename them, even the odd ones, unless the user changes production too: the
-  `*_individual` folders also hold corporate images, `kvb_eternis.png` lacks the `kvb_retail_`
-  prefix, `signature.jpg` has no bank prefix, `repayement_banner.jpg` is misspelt, and
+  `*_individual` folders also hold corporate images, `signature.jpg` has no bank prefix, `repayement_banner.jpg` is misspelt, and
   `clou_banner.jpg` is an unclear name.
 - Java: package `dev.pdfgenerator`, the same as the Maven groupId. Classes in PascalCase,
   constants in UPPER_SNAKE_CASE, test methods describe the behaviour in camelCase.

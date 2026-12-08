@@ -33,8 +33,9 @@ its exit code. Must keep CRLF line endings (`.gitattributes`: `*.cmd text eol=cr
 
 ## scripts/pdf.ps1
 
-Parameters: `-Document` (position 0), switches `-NoOpen`, `-Inspect`, `-Text` (implies inspect),
-`-Help` (also `--help`, `/?`).
+Parameters: `-Document` (position 0), switches `-All`, `-NoOpen`, `-Inspect`, `-Text` (implies
+inspect), `-Help` (also `--help`, `/?`). `-All` converts every `templates\*.html` and can't be
+combined with a document (exit 2).
 
 | Function | Purpose |
 |----------|---------|
@@ -44,10 +45,13 @@ Parameters: `-Document` (position 0), switches `-NoOpen`, `-Inspect`, `-Text` (i
 | `Find-JavaHome` | First JDK ≥ 21 among `JAVA_HOME` (process, User, Machine), `java.exe` on `PATH`, `C:\Program Files\{Eclipse Adoptium,Java,Microsoft}\jdk*`. Sets `JAVA_HOME` and `PATH` for the run. |
 | `Test-BuildNeeded` | True if the jar is missing or older than `pom.xml` or any file under `src\main`. |
 | `Test-FileLocked` | Opens the PDF with `FileShare None` to detect a viewer lock. |
+| `Get-PdfPath` | `output\<name>.pdf` for an HTML file. |
 
-Steps in order: resolve the document → locked-PDF check → find Java → build if needed
-(`mvnw.cmd -q -B -ntp package -DskipTests`) → convert → inspect when `-Inspect`/`-Text` → open
-unless `-NoOpen`. On Java 24+ the inspect call adds `--sun-misc-unsafe-memory-access=allow` to hide
+Steps in order: resolve the document (or, with `-All`, list `templates\*.html` by name) →
+locked-PDF check → find Java → build if needed (`mvnw.cmd -q -B -ntp package -DskipTests`) →
+convert → inspect when `-Inspect`/`-Text` → open unless `-NoOpen`. With `-All`, convert and inspect
+run per document, a locked or failed document is skipped and reported, the run ends with
+`Converted <n> of <total> documents into <dir>`, exits 1 if any failed, and opens no PDF. On Java 24+ the inspect call adds `--sun-misc-unsafe-memory-access=allow` to hide
 iText's `sun.misc.Unsafe::invokeCleaner` warning; older Java would reject the flag.
 
 Constraints when editing the script:
@@ -62,7 +66,8 @@ POSIX `sh` port of `pdf.ps1`, run as `./pdf <document> [-NoOpen] [-Inspect] [-Te
 `.\pdf` can't work: zsh drops the backslash and looks for `.pdf`. Same steps and exit codes as
 `pdf.ps1`, with these differences:
 
-- Flags are case-insensitive; `--no-open`, `--inspect`, `--text`, `--help`/`-h` also work. An unknown
+- Flags are case-insensitive; `--all`, `--no-open`, `--inspect`, `--text`, `--help`/`-h` also work.
+  `-All` behaves as in `pdf.ps1`; the per-document work is the `convert_one` function. An unknown
   option or a second document prints usage and exits 2.
 - Java search order: `JAVA_HOME`, `/usr/libexec/java_home -v 21+` (macOS), the `java.home` of `java`
   on `PATH`, then `/Library/Java/JavaVirtualMachines/*`, Homebrew `openjdk*`, `/usr/lib/jvm/*`.

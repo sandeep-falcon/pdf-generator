@@ -48,7 +48,7 @@ Fixing what you find is [pdf-layout-fix](../pdf-layout-fix/SKILL.md).
    cd $env:TEMP; npx -y pdf-to-img@latest --scale 1 d:\LEARNING\pdf-generator\output\<name>.pdf
    ```
    It writes `<name>-N.png` per page; open them with the file-read tool. Match pages by file name.
-6. Edited a template with siblings (Eternis ↔ Honour, corporate individual ↔ consolidated)? Repeat
+6. Edited a template with siblings (corporate individual ↔ consolidated)? Repeat
    steps 1–3 for the sibling if the change was shared.
 
 ## Verdict

@@ -39,6 +39,11 @@ sequenceDiagram
     end
 ```
 
+`.\pdf -All [-Inspect] [-Text]` takes every `templates\*.html` (sorted by name) in step 1, checks
+every PDF for a lock, then runs steps 4 and 5 once per document. It skips a locked or failed
+document and goes on, prints `Converted <n> of <total> documents into <output dir>` and the failed
+names, and never opens a PDF.
+
 ## Data that moves
 
 | Data | From | To |
@@ -54,6 +59,9 @@ sequenceDiagram
 | Where | Condition | Message | Exit |
 |-------|-----------|---------|------|
 | `pdf.ps1` | no argument | usage + document list | 2 |
+| `pdf.ps1` | a document and `-All` together | `ERROR: Give either a document or -All, not both.` + usage | 2 |
+| `pdf.ps1` | `-All` and no `templates\*.html` | `ERROR: There are no .html files in <templates>.` | 1 |
+| `pdf.ps1` | `-All` and one or more documents locked or failed | the usual messages for each, then `Converted <n> of <total> ...` and `Failed:` with their names; the others are still converted | 1 |
 | `pdf.ps1` | document not found | `ERROR: Can't find '<doc>' (looked in the current folder and in templates\).` + usage | 1 |
 | `pdf.ps1` | output PDF open in a locking viewer | `ERROR: <pdf> is open in another program. Close it and run the command again.` | 1 |
 | `pdf.ps1` | no JDK 21+ | `ERROR: Java 21 or newer was not found. Install it with: winget install ...` | 1 |

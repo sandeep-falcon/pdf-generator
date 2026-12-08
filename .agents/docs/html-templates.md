@@ -23,7 +23,7 @@ Two KVB families:
 | Family | Templates | Structure |
 |--------|-----------|-----------|
 | Corporate statement | `kvb_corporate_individual`, `kvb_corporate_consolidated_complete` | Repeating banner: `#repeating-image-header { position: running(imageHeader) }` + `@page { size: A4; margin-top: 200px; @top-center { content: element(imageHeader) } }`. The banner div sits in the first `.page` and carries `${currentDate}` (absolute, `bottom: 20px; left: 450px`). Main page: `inline-block` summary columns (`.user_details_container` 50%, `.payment_details_container` 44%, `.limits_container` 49%, `.account_details_container` 44%), account summary table, `.transactions-table` with `<#list transactionList>`. Final pages: nominee and reward tables, `.static-info-container` (rounded border) with `ul.static-info-list`, last page `.gst-signature-row` with `.gst-details` (55%) and `.signature` (43%) side by side as `inline-block`. |
-| Retail end pages | `kvb_retail_eternis_end_page`, `kvb_retail_honour_end_page` | No header, no placeholders. Text pages in bordered `.static-info-container`. Last page: full-width background `<img>`, then `.static-info-container-2` overlaid with `position: absolute; top: 30px; left: 40px` and `z-index: 2`, then `.signature` with `position: absolute; bottom: <N>px; right: -20px` (not inside any positioned parent). |
+| Retail end pages | `kvb_retail_honour_end_page` | No header, no placeholders. Text pages in bordered `.static-info-container`. Last page: full-width background `<img>`, then `.static-info-container-2` overlaid with `position: absolute; top: 30px; left: 40px` and `z-index: 2`, then `.signature` with `position: absolute; bottom: <N>px; right: -20px` (not inside any positioned parent). |
 
 `invoice.html` is a non-KVB demo: flexbox header and meta rows, no `@font-face` (relies on automatic
 font registration), `@page { margin: 20mm 15mm 25mm 15mm; @bottom-right { content: "Page " counter(page) " of " counter(pages) } }`.
@@ -38,7 +38,6 @@ page: `ArialMT`, `Arial-BoldMT` (page 4 of `kvb_corporate_individual` only `Aria
 | `invoice` | 1 | 1 | `logo.svg` | none | none |
 | `kvb_corporate_consolidated_complete` | 4 | 1,1,1,2 | `kvb_corporate_statement_banner.jpg`, `signature.jpg` | banner date absolute | 2 × `Last row is not completed` |
 | `kvb_corporate_individual` | 4 | 1,1,1,2 | same as above | banner date absolute | 2 × `Last row is not completed` |
-| `kvb_retail_eternis_end_page` | 2 | 0,2 | `kvb_eternis.png`, `signature.jpg` | `.signature { bottom: 230px }` | none |
 | `kvb_retail_honour_end_page` | 3 | 0,0,2 | `kvb_retail_honour_background.jpg`, `signature.jpg` | `.signature { bottom: 310px }` | none |
 
 Notes:
@@ -47,8 +46,8 @@ Notes:
   warnings (tested on `kvb_corporate_individual`). Production renders the list first. Treat them as the baseline, not as errors.
 - In `kvb_corporate_individual` the page comments read `Final Page 1/2`, `2/2`, `3/3`; the file really
   has four `.page` divs (Main + three final pages).
-- Eternis and Honour end pages share their CSS. A change to one usually belongs in the other; the
-  signature `bottom` differs because the content above it differs.
+- `kvb_retail_eternis_end_page` (Honour's former sibling) is not in the repo, and its image
+  `kvb_eternis.png` was deleted in commit `31be217`. Honour has no sibling today.
 
 ## Assets
 
@@ -57,8 +56,8 @@ contains the `₹` glyph.
 
 | Folder | Used by templates | Not used yet |
 |--------|-------------------|--------------|
-| `images/kvb_individual/` | `kvb_corporate_statement_banner.jpg`, `kvb_eternis.png`, `kvb_retail_honour_background.jpg`, `signature.jpg` | `kvb_retail_bank_logo.jpg`, `kvb_retail_footer.jpg`, `kvb_retail_home_loan.jpg`, `kvb_retail_platinum_background.jpg`, `kvb_retail_user_details_banner.jpg` |
-| `images/jana_individual/` | none (no Jana template yet) | `account_details_banner.jpg`, `clou_banner.jpg`, `pay_bill.jpg`, `paytm_account_details_banner.jpg`, `paytm_footer.jpg`, `paytm_postpaid.jpg`, `repayement_banner.jpg`, `transaction_banner.jpg` |
+| `images/kvb_individual/` | `kvb_corporate_statement_banner.jpg`, `kvb_retail_honour_background.jpg`, `signature.jpg` | `kvb_retail_bank_logo.jpg`, `kvb_retail_footer.jpg`, `kvb_retail_home_loan.jpg`, `kvb_retail_platinum_background.jpg`, `kvb_retail_user_details_banner.jpg` |
+| `images/jana_individual/` | none (no Jana template yet) | `account_details_banner.jpg`, `clou_banner.jpg`, `past_dues.jpg`, `pay_bill.jpg`, `paytm_account_details_banner.jpg`, `paytm_footer.jpg`, `paytm_postpaid.jpg`, `repayement_banner.jpg`, `transaction_banner.jpg` |
 | `images/` | `logo.svg` (invoice) | |
 
 Reference assets with paths relative to the HTML file: `src="assets/images/kvb_individual/signature.jpg"`.

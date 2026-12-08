@@ -17,8 +17,9 @@ Run from the repo root `d:\LEARNING\pdf-generator`.
 | Goal | Command |
 |------|---------|
 | Convert, inspect, don't open | `.\pdf <name> -NoOpen -Inspect` |
+| Convert and inspect every template | `.\pdf -All -Inspect` |
 | Same, plus page text | `.\pdf <name> -NoOpen -Text` |
-| Build and run all tests | `.\mvnw.cmd -B -ntp package` |
+| Build and run all tests | `.\mvnw.cmd -B -ntp package` (CI runs it on every OS: [testing.md#ci](testing.md#ci)) |
 | List documents in `templates\` | `.\pdf` |
 
 Agent shells hang on these commands unless stdin is closed. See
