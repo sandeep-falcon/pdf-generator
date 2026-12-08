@@ -46,7 +46,7 @@ and fonts. A PDF that looks wrong is [pdf-layout-fix](../pdf-layout-fix/SKILL.md
    shared class. Never change `body { width: 794px }` or `.page`.
 5. Moving or adding content above an absolutely positioned block (retail `.signature`) shifts it:
    re-check it ([styling.md#known-pitfalls](../../docs/styling.md#known-pitfalls) P1).
-6. Siblings: Eternis ↔ Honour end pages and corporate individual ↔ consolidated share CSS and
+6. Siblings: corporate individual ↔ consolidated share CSS and
    static text. If the user's change is about shared content (bank text, tables, CSS), ask whether
    the sibling should get it too, unless they already said.
 

@@ -43,9 +43,9 @@ The user reports or a screenshot shows the PDF looking wrong. Adding content is
 1. Change one property at a time, on the specific element (inline style or a selector that matches
    only it). Never change `body` width, `.page`, or shared classes for one element.
 2. Re-run the verification after each change and compare with the baseline.
-3. Compare with the sibling template (Eternis ↔ Honour, corporate individual ↔ consolidated): the
-   sibling may already have a working version of the same block. Honour and Eternis use different
-   `.signature { bottom }` values because their content differs; don't copy offsets blindly.
+3. Compare with the sibling template (corporate individual ↔ consolidated): the sibling may
+   already have a working version of the same block. Offsets such as `.signature { bottom }`
+   depend on the content above them; don't copy them blindly between templates.
 4. Preserve all FreeMarker syntax. Remember production values can be longer than the placeholders
    (P12): leave some room.
 5. Stop when the reported problem is gone and nothing else changed (same pages, images, warnings

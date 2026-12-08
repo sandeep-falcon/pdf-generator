@@ -7,8 +7,7 @@ Short and binding. Each rule links to its reason; open the link only when you ne
 1. Re-read a file right before editing it. The user edits `templates/` between requests and may have
    uncommitted changes; never revert them ([conventions](../docs/conventions.md#change-hygiene)).
 2. Editing an existing item: read it and its catalogue or doc entry first, change only what was asked,
-   then check siblings that share the pattern (Eternis ↔ Honour end pages, corporate individual ↔
-   consolidated) ([templates](../docs/html-templates.md#template-catalogue)).
+   then check siblings that share the pattern (corporate individual ↔ consolidated) ([templates](../docs/html-templates.md#template-catalogue)).
 3. Put templates in `templates/`, assets in `templates/assets/`, and reference them as relative
    `assets/...` paths ([conventions](../docs/conventions.md#file-layout)).
 4. Follow the existing classes and inline styles of the same file for new content
