@@ -7,6 +7,14 @@ Run: `.\mvnw.cmd -B -ntp package` from the repo root (see
 Look for `Tests run: N, Failures: 0, Errors: 0` and `BUILD SUCCESS`. The `pdf.ps1` build skips tests,
 so it is not a substitute.
 
+## CI
+
+`.github/workflows/build.yml` runs on every pull request and every push to `main`, on Windows, macOS
+and Linux with Java 21 and 25 (six jobs). Each job runs `mvnw package` (all tests), then the launcher
+for that OS with `-All -Inspect` (`pdf.cmd` on Windows, `./pdf` elsewhere), and uploads `output/*.pdf`
+as an artifact. A launcher change that breaks one OS fails its job. Console `WARN` lines don't fail
+the job; [pdf-verification](../skills/pdf-verification/SKILL.md) still decides whether a PDF is right.
+
 ## Test classes
 
 | Class | Covers |

@@ -226,6 +226,7 @@ See [`HtmlToPdfConverter.java`](src/main/java/dev/pdfgenerator/HtmlToPdfConverte
 pdf-generator/
 ├── pdf.cmd                         Windows command: .\pdf <document>
 ├── pdf                             macOS/Linux command: ./pdf <document>
+├── .github/workflows/build.yml     CI: build, test and convert every template on Windows, macOS, Linux
 ├── scripts/
 │   └── pdf.ps1                     What pdf.cmd runs
 ├── pom.xml                         Maven build: dependencies and runnable-jar setup
