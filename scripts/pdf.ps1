@@ -11,11 +11,13 @@
         .\pdf invoice -NoOpen                     (don't open the PDF afterwards)
         .\pdf invoice -NoOpen -Inspect            (also print pages, fonts and image counts)
         .\pdf invoice -NoOpen -Text               (same, plus the text of each page)
+        .\pdf -All                                (convert every document in templates\, open none)
         .\pdf                                     (show usage and the documents in templates\)
 #>
 param(
     [Parameter(Position = 0)]
     [string]$Document,
+    [switch]$All,
     [switch]$NoOpen,
     [switch]$Inspect,
     [switch]$Text,
@@ -31,8 +33,10 @@ $minJavaVersion = 21
 
 function Show-Usage {
     Write-Host 'Usage: .\pdf <document> [-NoOpen] [-Inspect] [-Text]'
+    Write-Host '       .\pdf -All [-Inspect] [-Text]'
     Write-Host ''
     Write-Host '  <document>  name of a file in templates\ (with or without .html), or a path to an HTML file'
+    Write-Host '  -All        convert every document in templates\ and keep going past failures; opens no PDF'
     Write-Host '  -NoOpen     do not open the PDF after creating it'
     Write-Host '  -Inspect    print one line per page with its fonts and image count'
     Write-Host '  -Text       like -Inspect, and also print the text of each page'
@@ -102,27 +106,55 @@ function Test-FileLocked([string]$path) {
     }
 }
 
-# --- 1. Work out which HTML file to convert ---------------------------------------------------
-if ($Help -or $Document -in @('--help', '/?')) { Show-Usage; exit 0 }
-if (-not $Document) { Show-Usage; exit 2 }
-
-$html = $null
-foreach ($candidate in @($Document, (Join-Path $templates $Document), (Join-Path $templates "$Document.html"))) {
-    if (Test-Path -LiteralPath $candidate -PathType Leaf) {
-        $html = (Resolve-Path -LiteralPath $candidate).Path
-        break
-    }
+# Where the PDF of an HTML file goes: output\<name>.pdf.
+function Get-PdfPath([string]$htmlPath) {
+    return Join-Path $outputDir ([IO.Path]::GetFileNameWithoutExtension($htmlPath) + '.pdf')
 }
-if (-not $html) {
-    Write-Host "ERROR: Can't find '$Document' (looked in the current folder and in templates\)." -ForegroundColor Red
+
+# --- 1. Work out which HTML files to convert --------------------------------------------------
+if ($Help -or $Document -in @('--help', '/?')) { Show-Usage; exit 0 }
+if ($All -and $Document) {
+    Write-Host 'ERROR: Give either a document or -All, not both.' -ForegroundColor Red
     Write-Host ''
     Show-Usage
-    exit 1
+    exit 2
+}
+if (-not $Document -and -not $All) { Show-Usage; exit 2 }
+
+if ($All) {
+    $htmlFiles = @(Get-ChildItem -LiteralPath $templates -Filter *.html -File | Sort-Object Name |
+                   ForEach-Object { $_.FullName })
+    if ($htmlFiles.Count -eq 0) { Stop-WithError "There are no .html files in $templates." }
+} else {
+    $html = $null
+    foreach ($candidate in @($Document, (Join-Path $templates $Document), (Join-Path $templates "$Document.html"))) {
+        if (Test-Path -LiteralPath $candidate -PathType Leaf) {
+            $html = (Resolve-Path -LiteralPath $candidate).Path
+            break
+        }
+    }
+    if (-not $html) {
+        Write-Host "ERROR: Can't find '$Document' (looked in the current folder and in templates\)." -ForegroundColor Red
+        Write-Host ''
+        Show-Usage
+        exit 1
+    }
+    $htmlFiles = @($html)
 }
 
-$pdf = Join-Path $outputDir ([IO.Path]::GetFileNameWithoutExtension($html) + '.pdf')
-if (Test-FileLocked $pdf) {
-    Stop-WithError "$pdf is open in another program. Close it and run the command again."
+# With -All, a locked PDF skips that document only; a single document stops here.
+$failed = @()
+$toConvert = @()
+foreach ($htmlFile in $htmlFiles) {
+    $pdf = Get-PdfPath $htmlFile
+    if (-not (Test-FileLocked $pdf)) {
+        $toConvert += $htmlFile
+    } elseif ($All) {
+        Write-Host "ERROR: $pdf is open in another program. Skipping it." -ForegroundColor Red
+        $failed += $htmlFile
+    } else {
+        Stop-WithError "$pdf is open in another program. Close it and run the command again."
+    }
 }
 
 # --- 2. Find Java ------------------------------------------------------------------------------
@@ -147,24 +179,40 @@ if (Test-BuildNeeded) {
     if ($buildExit -ne 0) { Stop-WithError 'Build failed. See the messages above.' }
 }
 
-# --- 4. Convert --------------------------------------------------------------------------------
-Write-Host "Converting $html"
-& $java -jar $jar $html $pdf
-if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+# --- 4. Convert, and inspect each PDF when asked -----------------------------------------------
+# Reading a PDF makes iText call sun.misc.Unsafe::invokeCleaner, which Java 24+ reports with a
+# harmless WARNING block. The flag exists from Java 23 on and silences it; older Java rejects it.
+$javaOptions = @()
+if ((Get-JavaMajorVersion $javaHome) -ge 24) { $javaOptions = @('--sun-misc-unsafe-memory-access=allow') }
 
-# --- 5. Inspect the PDF (optional) -------------------------------------------------------------
-if ($Inspect -or $Text) {
-    $inspectArgs = @('-jar', $jar, '--inspect', $pdf)
-    if ($Text) { $inspectArgs += '--text' }
-    # Reading a PDF makes iText call sun.misc.Unsafe::invokeCleaner, which Java 24+ reports with a
-    # harmless WARNING block. The flag exists from Java 23 on and silences it; older Java rejects it.
-    if ((Get-JavaMajorVersion $javaHome) -ge 24) {
-        $inspectArgs = @('--sun-misc-unsafe-memory-access=allow') + $inspectArgs
+foreach ($htmlFile in $toConvert) {
+    $pdf = Get-PdfPath $htmlFile
+    Write-Host "Converting $htmlFile"
+    & $java -jar $jar $htmlFile $pdf
+    $exitCode = $LASTEXITCODE
+    if ($exitCode -eq 0 -and ($Inspect -or $Text)) {
+        $inspectArgs = $javaOptions + @('-jar', $jar, '--inspect', $pdf)
+        if ($Text) { $inspectArgs += '--text' }
+        & $java @inspectArgs
+        $exitCode = $LASTEXITCODE
     }
-    & $java @inspectArgs
-    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+    if ($exitCode -ne 0) {
+        if (-not $All) { exit $exitCode }
+        $failed += $htmlFile
+    }
 }
 
-# --- 6. Open the PDF ---------------------------------------------------------------------------
-if (-not $NoOpen) { Invoke-Item -LiteralPath $pdf }
+# --- 5. Report (-All) or open the PDF ----------------------------------------------------------
+if ($All) {
+    $converted = $htmlFiles.Count - $failed.Count
+    Write-Host ''
+    Write-Host "Converted $converted of $($htmlFiles.Count) documents into $outputDir"
+    if ($failed.Count -gt 0) {
+        Write-Host 'Failed:' -ForegroundColor Red
+        $failed | ForEach-Object { Write-Host "  $([IO.Path]::GetFileNameWithoutExtension($_))" -ForegroundColor Red }
+        exit 1
+    }
+    exit 0
+}
+if (-not $NoOpen) { Invoke-Item -LiteralPath (Get-PdfPath $htmlFiles[0]) }
 exit 0

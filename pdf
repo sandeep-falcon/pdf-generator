@@ -8,6 +8,7 @@
 #   ./pdf invoice -NoOpen                 (don't open the PDF afterwards)
 #   ./pdf invoice -NoOpen -Inspect        (also print pages, fonts and image counts)
 #   ./pdf invoice -NoOpen -Text           (same, plus the text of each page)
+#   ./pdf -All                            (convert every document in templates/, open none)
 
 repo=$(cd "$(dirname "$0")" && pwd)
 templates="$repo/templates"
@@ -17,8 +18,10 @@ min_java_version=21
 
 show_usage() {
     echo 'Usage: ./pdf <document> [-NoOpen] [-Inspect] [-Text]'
+    echo '       ./pdf -All [-Inspect] [-Text]'
     echo ''
     echo '  <document>  name of a file in templates/ (with or without .html), or a path to an HTML file'
+    echo '  -All        convert every document in templates/ and keep going past failures; opens no PDF'
     echo '  -NoOpen     do not open the PDF after creating it'
     echo '  -Inspect    print one line per page with its fonts and image count'
     echo '  -Text       like -Inspect, and also print the text of each page'
@@ -78,13 +81,35 @@ build_needed() {
     [ -n "$(find "$repo/pom.xml" "$repo/src/main" -type f -newer "$jar" 2>/dev/null | head -n 1)" ]
 }
 
+# Converts one HTML file ($1) to output/<name>.pdf, and inspects it when asked. Sets $pdf and
+# returns the failing command's exit code.
+convert_one() {
+    name=$(basename "$1")
+    pdf="$output_dir/${name%.*}.pdf"
+    echo "Converting $1"
+    "$java" -jar "$jar" "$1" "$pdf" || return $?
+    if [ "$inspect" = 1 ] || [ "$text" = 1 ]; then
+        set -- -jar "$jar" --inspect "$pdf"
+        [ "$text" = 1 ] && set -- "$@" --text
+        # Reading a PDF makes iText call sun.misc.Unsafe::invokeCleaner, which Java 24+ reports with a
+        # harmless WARNING block. The flag exists from Java 23 on and silences it; older Java rejects it.
+        if [ "$(java_major_version "$java_home")" -ge 24 ]; then
+            set -- --sun-misc-unsafe-memory-access=allow "$@"
+        fi
+        "$java" "$@" || return $?
+    fi
+    return 0
+}
+
 # --- 1. Read the arguments (same flags as the Windows script, any letter case) -----------------
 document=''
+all=0
 no_open=0
 inspect=0
 text=0
 for arg in "$@"; do
     case "$(echo "$arg" | tr '[:upper:]' '[:lower:]')" in
+        -all|--all) all=1 ;;
         -noopen|--no-open) no_open=1 ;;
         -inspect|--inspect) inspect=1 ;;
         -text|--text) text=1 ;;
@@ -97,24 +122,32 @@ for arg in "$@"; do
             document=$arg ;;
     esac
 done
-if [ -z "$document" ]; then show_usage; exit 2; fi
-
-# --- 2. Work out which HTML file to convert ----------------------------------------------------
-html=''
-for candidate in "$document" "$templates/$document" "$templates/$document.html"; do
-    if [ -f "$candidate" ]; then
-        html="$(cd "$(dirname "$candidate")" && pwd)/$(basename "$candidate")"
-        break
-    fi
-done
-if [ -z "$html" ]; then
-    printf "\033[31mERROR: Can't find '%s' (looked in the current folder and in templates/).\033[0m\n" "$document" >&2
-    echo ''
-    show_usage
-    exit 1
+if [ "$all" = 1 ] && [ -n "$document" ]; then
+    echo 'ERROR: Give either a document or -All, not both.' >&2; echo ''; show_usage; exit 2
 fi
-name=$(basename "$html")
-pdf="$output_dir/${name%.*}.pdf"
+if [ "$all" = 0 ] && [ -z "$document" ]; then show_usage; exit 2; fi
+
+# --- 2. Work out which HTML files to convert ---------------------------------------------------
+html=''
+if [ "$all" = 1 ]; then
+    for f in "$templates"/*.html; do
+        [ -f "$f" ] && html=$f && break
+    done
+    [ -n "$html" ] || stop_with_error "There are no .html files in $templates."
+else
+    for candidate in "$document" "$templates/$document" "$templates/$document.html"; do
+        if [ -f "$candidate" ]; then
+            html="$(cd "$(dirname "$candidate")" && pwd)/$(basename "$candidate")"
+            break
+        fi
+    done
+    if [ -z "$html" ]; then
+        printf "\033[31mERROR: Can't find '%s' (looked in the current folder and in templates/).\033[0m\n" "$document" >&2
+        echo ''
+        show_usage
+        exit 1
+    fi
+fi
 
 # --- 3. Find Java ------------------------------------------------------------------------------
 java_home=$(find_java_home)
@@ -136,23 +169,28 @@ if build_needed; then
     (cd "$repo" && sh ./mvnw -q -B -ntp package -DskipTests) || stop_with_error 'Build failed. See the messages above.'
 fi
 
-# --- 5. Convert --------------------------------------------------------------------------------
-echo "Converting $html"
-"$java" -jar "$jar" "$html" "$pdf" || exit $?
-
-# --- 6. Inspect the PDF (optional) -------------------------------------------------------------
-if [ "$inspect" = 1 ] || [ "$text" = 1 ]; then
-    set -- -jar "$jar" --inspect "$pdf"
-    [ "$text" = 1 ] && set -- "$@" --text
-    # Reading a PDF makes iText call sun.misc.Unsafe::invokeCleaner, which Java 24+ reports with a
-    # harmless WARNING block. The flag exists from Java 23 on and silences it; older Java rejects it.
-    if [ "$(java_major_version "$java_home")" -ge 24 ]; then
-        set -- --sun-misc-unsafe-memory-access=allow "$@"
+# --- 5. Convert, and inspect each PDF when asked -----------------------------------------------
+if [ "$all" = 1 ]; then
+    total=0
+    failed=''
+    for f in "$templates"/*.html; do
+        [ -f "$f" ] || continue
+        total=$((total + 1))
+        convert_one "$f" || failed="$failed $(basename "$f" .html)"
+    done
+    set -- $failed
+    echo ''
+    echo "Converted $((total - $#)) of $total documents into $output_dir"
+    if [ $# -gt 0 ]; then
+        printf '\033[31mFailed:\033[0m\n' >&2
+        for n in "$@"; do printf '\033[31m  %s\033[0m\n' "$n" >&2; done
+        exit 1
     fi
-    "$java" "$@" || exit $?
+    exit 0
 fi
+convert_one "$html" || exit $?
 
-# --- 7. Open the PDF ---------------------------------------------------------------------------
+# --- 6. Open the PDF ---------------------------------------------------------------------------
 if [ "$no_open" = 0 ]; then
     if [ "$(uname -s)" = Darwin ]; then
         open "$pdf"
