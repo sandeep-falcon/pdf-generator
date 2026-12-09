@@ -64,6 +64,20 @@
             padding-left: 40px;
             padding-right: 40px;
         }
+        /* Content under an <li><strong> heading: small gap below the heading, same gap before the next heading */
+        .static-info-list .section-content {
+            margin-top: 2px;
+            margin-bottom: 8px;
+        }
+        /* A table border has no line-height space above it, so give it 2px more to look the same as text */
+        .static-info-list table.section-content {
+            margin-top: 4px;
+        }
+        /* Centered first-column label that stays on one line */
+        .list-table .label-nowrap {
+            text-align: center;
+            white-space: nowrap;
+        }
 
         .page .static-info-container {
             font-size: 0.75em;
@@ -279,10 +293,10 @@
 <!-- Final Page 2/3 -->
 <div class="page">
 
-    <div class="static-info-container">
+    <div class="static-info-container" style="min-height: 1020px;">
         <ul class="static-info-list">
             <li><strong>Joining fees and Annual fee for primary cardholder and for add-on cardholder/s to be added in the Annexure</strong>
-                <table class="list-table" style='border-collapse: collapse;border: 1px solid black;'>
+                <table class="list-table section-content">
                     <tr>
                         <th>Card Type</th>
                         <th>Card Name</th>
@@ -351,11 +365,11 @@
                     </tr>
                 </table>
             </li>
-            <li><strong>Interest Free Period:</strong><br>
-                <p>Interest free period from the start of the billing cycle date shall not exceed 45 Days. Payment Due Date on your Card can be 15 days after the Statement Date (Please check your statement for your exact Payment Due Date). Therefore free credit period can range from 15-45 days.</p>
+            <li><strong>Interest Free Period:</strong>
+                <p class="section-content">Interest free period from the start of the billing cycle date shall not exceed 45 Days. Payment Due Date on your Card can be 15 days after the Statement Date (Please check your statement for your exact Payment Due Date). Therefore free credit period can range from 15-45 days.</p>
             </li>
-            <li><strong>Illustrative Example for Interest Free Period Calculation:</strong> <br>
-                <p>
+            <li><strong>Illustrative Example for Interest Free Period Calculation:</strong>
+                <p class="section-content">
                     For a statement for the period 11th February to 10th March the payment due date is 25th March. Assuming you have paid your previous month's dues in full, the interest free period would be:
                     <br>
                     For the purchase dated 12th February, interest free  period is from 12th February to 25th March i.e.,  42 days and for any purchases on 2nd March, interest free  period is from 2nd March to 25th March = 24 days.
@@ -363,6 +377,37 @@
                     Thus, the interest free period can vary depending upon the date of purchase. However, if the Total Amount Due is not paid by the payment due date, then there will be no interest free period.  For cash advances, interest is charged from the date of the transaction until the date of payment.
                 </p>
             </li>
+
+            <li><strong>Purchase transactions can be converted to EMI transactions through following modes</strong>
+                <table class="list-table section-content" style='font-size: 0.8em; width: 97%;'>
+                    <tr>
+                        <th class="label-nowrap">Channel</th>
+                        <th>Workflow/Contact details</th>
+                    </tr>
+                    <tr>
+                        <td class="label-nowrap"><b>Mobile Banking</b> </td>
+                        <td>Credit Cards -> Transaction (view all) -> Convert to EMI -> Eligible EMI transaction will be shown for conversion -> Convert to EMI</td>
+                    </tr>
+                    <tr>
+                        <td class="label-nowrap"><b>Net Banking</b></td>
+                        <td><span>Credit Cards -> Transaction (view all) -> Convert to EMI -> Eligible EMI transaction will be shown for conversion -> Convert to EMI</span></td>
+                    </tr>
+                    <tr>
+                        <td class="label-nowrap"><b>Helpline Number</b></td>
+                        <td><span>Call the following helpline numbers between 10 AM to 7 PM on working days 1800-419-6500 (Toll free) 044-69045000(local call rates apply)</span></td>
+                    </tr>
+                    <tr>
+                        <td class="label-nowrap"><b>E-mail</b></td>
+                        <td><span>Email to creditcardsupport@kvb.bank.in on bank working days between 10 AM - 7 PM</span></td>
+                    </tr>
+                    <tr>
+                        <td class="label-nowrap"><b>Branch Banking</b></td>
+                        <td><span>Visiting any nearest KVB branches during business hours</span></td>
+                    </tr>
+                </table>
+            </li>
+
+            
         </ul>
     </div>
 </div>
@@ -372,34 +417,7 @@
     <img style="width: 100%; object-fit: cover" src="assets/images/kvb_individual/kvb_retail_honour_background.jpg" alt="Platinum card banner" />
     <div class="static-info-container-2" style="z-index: 2;">
         <ul class="static-info-list">
-            <li><strong>Purchase transactions can be converted to EMI transactions through following modes</strong>
-                <table class="list-table" style='border-collapse: collapse;border: 1px solid black; font-size: 0.8em; width: 97%'>
-                    <tr>
-                        <th style="white-space: nowrap">Channel</th>
-                        <th>Workflow/Contact details</th>
-                    </tr>
-                    <tr>
-                        <td style="text-align:center; white-space: nowrap"><b>Mobile Banking</b> </td>
-                        <td>Credit Cards -> Transaction (view all) -> Convert to EMI -> Eligible EMI transaction will be shown for conversion -> Convert to EMI</td>
-                    </tr>
-                    <tr>
-                        <td style="text-align:center; white-space: nowrap"><b>Net Banking</b></td>
-                        <td><span>Credit Cards -> Transaction (view all) -> Convert to EMI -> Eligible EMI transaction will be shown for conversion -> Convert to EMI</span></td>
-                    </tr>
-                    <tr>
-                        <td style="text-align:center; white-space: nowrap"><b>Helpline Number</b></td>
-                        <td><span>Call the following helpline numbers between 10 AM to 7 PM on working days to block the card 1800-419-6500 (Toll free) 044-69045000(local call rates apply)</span></td>
-                    </tr>
-                    <tr>
-                        <td style="text-align:center; white-space: nowrap"><b>E-mail</b></td>
-                        <td><span>Email to creditcardsupport@kvb.bank.in on bank working days between 10 AM - 7 PM</span></td>
-                    </tr>
-                    <tr>
-                        <td style="text-align:center; white-space: nowrap"><b>Branch Banking</b></td>
-                        <td><span>Visiting any nearest KVB branches during business hours</span></td>
-                    </tr>
-                </table>
-            </li>
+            
 
             <li><strong>For credit card related complaints - grievance redressal officer details as follows</strong>
                 <div class="company-letterhead">
@@ -411,7 +429,7 @@
                             </tr>
                             <tr>
                                 <td style="text-align:center"><b>Email ID</b></td>
-                                <td><span><b>head.creditcard@kvb.bank.in</b></span></td>
+                                <td><span>head.creditcard@kvb.bank.in</span></td>
                             </tr>
                             <tr>
                                 <td style="text-align:center"><b>Postal Address</b></td>
