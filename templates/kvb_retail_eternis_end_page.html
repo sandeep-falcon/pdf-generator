@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="">
+<head>
+    <title></title>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8"/>
+    <style>
+        /* Common CSS Styling */
+        @font-face {
+            font-family: "Arial";
+            src: local('Arial'), url('https://fonts.cdnfonts.com/s/29105/ARIAL.woff') format('woff');
+        }
+        /* Only applies to PDF, not visible in HTML */
+        body {
+            font-family: "Arial", sans-serif;
+            margin: 0 auto;
+            padding: 0;
+            width: 794px;
+        }
+        .page {
+            width: 100%;
+            page-break-before: always;
+        }
+        .grey-row {
+            background-color: #DDDDDD;
+        }
+        .text-bold {
+            font-weight: bold;
+        }
+        .text-underline {
+            text-decoration: underline;
+        }
+        .centre-align-horizontal {
+            text-align: center;        /* Horizontal centering */
+        }
+        .full-width {
+            width: 100%;
+        }
+
+        /* CSS for main Page payment summary */
+        .list-table {
+            margin-top: 8px;
+            margin-bottom: 8px;
+            border: 1px solid black;
+            font-size: 0.7em;
+            border-collapse: collapse;
+            width: 100%;
+        }
+        .list-table td{
+            border: 1px solid black;
+            padding: 2px;
+        }
+        .list-table th {
+            text-align: center;
+            padding: 5px;
+            border: 1px solid black;
+        }
+        .static-info-list {
+            padding-left: 40px;
+            padding-right: 40px;
+        }
+
+        .page .static-info-container {
+            font-size: 0.75em;
+            border: 1px solid black;
+            border-radius: 15px;
+        }
+
+        .page .static-info-container-2 {
+            position: absolute;
+            top: 30px;
+            left: 40px;
+            font-size: 0.75em;
+        }
+
+        .company-letterhead {
+            position: relative;
+        }
+        .company-letterhead .company-letterhead-table {
+            width: 65%;
+        }
+        .signature {
+            width: 40%;
+            position: absolute;
+            bottom: 230px;
+            right: -20px;
+        }
+        .signature img {
+            width: 200px;
+        }
+
+    </style>
+</head>
+<body>
+<!-- Final Page 1/2 -->
+<div class="page">
+
+    <div class="static-info-container">
+        <ul class="static-info-list">
+            <li>
+                Cardholders to exercise due caution and refrain from making payments through modes other than those authorized by Bank
+            </li>
+            <li>
+                <span class="text-underline">To make credit card bill payment</span> using 16-digit virtual number which will be a combination of "91 + 10-digit mobile number associated with the card + last 4 digit of the actual credit card number" and "IFSC – KVBL0001907" for accepting credit card payments.
+            </li>
+            <li>
+                <span class="text-underline">Through Dlite APP/Internet banking:-</span> Credit Cards &rarr; Pay Bill &rarr; Select Payment Amount &rarr; Select Payment Option &rarr; Submit
+            </li>
+            <li>
+                <span class="text-underline">Through IMPS/NEFT/RTGS:</span> From accounts with other banks, enter 16 Digit Card number and IFSC Code: KVBL0001907
+            </li>
+            <li>
+                By way of Cash/Cheque visit nearest KVB branch
+            </li>
+            <li>
+                Opt for auto debit from your KVB account for MAD/TAD
+            </li>
+            <li>
+                For Card Hotlist/Blocking - When a card is lost or stolen or damaged, the same should be blocked immediately and reissued. Request to block & reissue of card can be made through following channels:
+                <ul>
+                    <li>Mobile Banking (Dlite)/ Net Banking: Credit Cards → My Cards → Freeze Card/Block Card → Select Reason (Lost/Stolen/Damaged/Fraudulent) → Submit</li>
+                    <li>Tollfree Number: 1800-419-6500 (Toll free, only on bank working days 9:00 AM-7:00 PM) and follow IVR instructions</li>
+                    <li>E-mail: <span >creditcardsupport@kvb.bank.in</span></li>
+                </ul>
+            </li>
+            <li>
+                For any query/Card Hotlist/Blocking, feel free to contact us on <span>creditcardsupport@kvb.bank.in</span> or call us at 1800-419-6500 (Toll free)
+            </li>
+            <li>
+                All correspondence regarding your credit card will be sent to your registered email ID and mobile number.
+            </li>
+            <li>
+                Please pay your credit card outstanding amount before the due date for payment to avoid penal fees and interest charged. Paying only 'the minimum amount due' - "Making only the minimum payment every month would result in the repayment stretching over months / years with consequential compounded interest payment on your outstanding balance"
+            </li>
+            <li>
+                In the event of non-payment / short payment of the Minimum Amount Due for more than two successive months or 60 days whichever is earlier, on your EMI/Balance Transfer shall be closed on 61st day and the principal outstanding along with the outstanding interest accrued till the date of such closure shall be debited to the Credit Card Account and appear in the subsequent monthly statement. KVB Credit Card shall be entitled to demand immediate repayment of such consolidated outstanding amounts. As a part of the Credit Card Account, this balance will now attract all the charges including finance charges at the credit card rate of interest, over-limit charges in the event account balance post transfer of loan outstanding if any exceeds the Credit Card limit as mentioned in the cardholders
+            </li>
+            <li>
+                Credit information companies (CICs) are approved by Reserve Bank of India to facilitate an effective and informed credit risk assessment, Bank reserve the rights to include the customer name in the list of defaulters and share the conduct of your credit card account with CICs and statutory bodies in accordance with CIC (Regulation) Act 2005.
+            </li>
+            <li>
+                Please visit our website for further updated and most important terms and conditions (MITC) <span>www.kvb.co.in</span> → <span>Personal</span> → <span>Cards</span> → <span>Credit Cards</span> → <span> KVB Credit Card</span>
+            </li>
+            <li>
+                <b>Finance charges:</b>
+                <ul>
+                    <li>Late Payment Charges
+                        <br>
+                        <table class="list-table">
+                            <tr>
+                                <th colspan="2">Late Payment Charges</th>
+                            </tr>
+                            <tr>
+                                <th>Total Amount Due</th>
+                                <th>Charges</th>
+                            </tr>
+                            <tr>
+                                <td>Less than 200</td>
+                                <td>Nil</td>
+                            </tr>
+                            <tr>
+                                <td>200-500</td>
+                                <td>Rs.100/-</td>
+                            </tr>
+                            <tr>
+                                <td>501-2500</td>
+                                <td>Rs.300/-</td>
+                            </tr>
+                            <tr>
+                                <td>2501-10000</td>
+                                <td>Rs.500/-</td>
+                            </tr>
+                            <tr>
+                                <td>10001-25000</td>
+                                <td>Rs.800/-</td>
+                            </tr>
+                            <tr>
+                                <td>25001 and above</td>
+                                <td>Rs.1000/-</td>
+                            </tr>
+                        </table>
+                    </li>
+                    <li>Interest Charges
+                        <br>
+                        <table class="list-table" style='border-collapse: collapse;border: 1px solid black;'>
+                            <tr>
+                                <th>Karur Vysya Bank Ltd.
+                                    <br>
+                                    Card Variant</th>
+                                <th colspan="2">Overdue Interest on Extended Credit</th>
+                                <th colspan="2">Interest on Cash Advances</th>
+                            </tr>
+                            <tr>
+                                <th></th>
+                                <th>Monthly Rate</th>
+                                <th>Annual Rate</th>
+                                <th>Monthly Rate</th>
+                                <th>Annual Rate</th>
+                            </tr>
+                            <tr>
+                                <td><strong>Visa Platinum</strong></td>
+                                <td>3.25%</td>
+                                <td>39.00%</td>
+                                <td>3.25%</td>
+                                <td>39.00%</td>
+                            </tr>
+                            <tr>
+                                <td><strong>Visa Signature</strong></td>
+                                <td>3.25%</td>
+                                <td>39.00%</td>
+                                <td>3.25%</td>
+                                <td>39.00%</td>
+                            </tr>
+                        </table>
+                    </li>
+                    <li>
+                        <table class="list-table" style='border-collapse: collapse;border: 1px solid black'>
+                            <tr>
+                                <th>Daily rate of interest = (3.25%)*12/365 = 0.1068%</th>
+                            </tr>
+                            <tr>
+                                <td>Purchase on 5 Oct 2019</td>
+                                <td>Rs.2,000/-</td>
+                            </tr>
+                            <tr>
+                                <td>Total Amount Due for Statement Dated 10th October 2019</td>
+                                <td>Rs.2,000/-</td>
+                            </tr>
+                            <tr>
+                                <td>Minimum Amount Due on statement dated 10th October 2019</td>
+                                <td>Rs.100/-</td>
+                            </tr>
+                            <tr>
+                                <td>Payment Due Date 25th October 2019</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>Purchase on 20th October 2019</td>
+                                <td>Rs.1000/-</td>
+                            </tr>
+                            <tr>
+                                <td>Payment on 4th November 2019</td>
+                                <td><strong>Rs.1,000/-</strong></td>
+                            </tr>
+                            <tr>
+                                <td>On statement Dated 10th Nov 2019, following interest charges will be levied.</td>
+                                <td></td>
+                            </tr>
+                            <tr>
+                                <td>a) Interest on Rs.2,000/- for 30 days (from October 5th to November 3rd)</td>
+                                <td><strong>64.10</strong></td>
+                            </tr>
+                            <tr>
+                                <td>b) Interest on Rs.1,000/ for 7 days (From November 4th to November 10th)</td>
+                                <td><strong>7.48</strong></td>
+                            </tr>
+                            <tr>
+                                <td>c) Interest on Rs.1,000/- for 22 days (From October 20th to November 10th)</td>
+                                <td><strong>23.5</strong></td>
+                            </tr>
+                            <tr>
+                                <td>Total interest charged in the statement dated 10th November </td>
+                                <td><strong>95.08</strong></td>
+                            </tr>
+                        </table>
+                    </li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<!-- Final Page 2/2 -->
+<div class="page">
+    <img style="width: 100%; object-fit: cover" src="classpath:/static/images/kvb_individual/kvb_retail_eternis_background.jpg" alt="Platinum card banner" />
+    <div class="static-info-container-2" style="z-index: 2;">
+        <ul class="static-info-list">
+            <li><strong>Interest Free Period:</strong><br>
+                <p>Interest free period from the start of the billing cycle date shall not exceed 45 Days. Payment Due Date on your Card can be 15 days after the Statement Date (Please check your statement for your exact Payment Due Date). Therefore free credit period can range from 15-45 days.</p>
+            </li>
+            <li><strong>Illustrative Example for Interest Free Period Calculation:</strong> <br>
+                <p>
+                    For a statement for the period 11th February to 10th March the payment due date is 25th March. Assuming you have paid your previous month's dues in full, the interest free period would be:
+                    <br>
+                    For the purchase dated 12th February, interest free  period is from 12th February to 25th March i.e.,  42 days and for any purchases on 2nd March, interest free  period is from 2nd March to 25th March = 24 days.
+                    <br>
+                    Thus, the interest free period can vary depending upon the date of purchase. However, if the Total Amount Due is not paid by the payment due date, then there will be no interest free period.  For cash advances, interest is charged from the date of the transaction until the date of payment.
+                </p>
+            </li>
+            <li>For credit card related complaints - grievance redressal officer details as follows
+                <li class="company-letterhead">
+                    <div class="company-letterhead-table">
+                        <table class="list-table" style='border-collapse: collapse;border: 1px solid black; font-size: 0.8em'>
+                            <tr>
+                                <td style="text-align:center"><b>Name and designation of the executive</b> </td>
+                                <td>Shri. Saravanan R, Assistant General Manager</td>
+                            </tr>
+                            <tr>
+                                <td style="text-align:center"><b>Direct contact number</b></td>
+                                <td>044-35041925</td>
+                            </tr>
+                            <tr>
+                                <td style="text-align:center"><b>Email ID</b></td>
+                                <td><span><b>saravanan.r@kvbmail.com</b></span></td>
+                            </tr>
+                            <tr>
+                                <td style="text-align:center"><b>Postal Address</b></td>
+                                <td>
+                                    Karur Vysya Bank - Credit Card Cell <br>
+                                    Consumer Banking Department, <br>
+                                    Fifth Floor, Elnet Software City <br>
+                                    Rajiv Gandhi Salai, Taramani <br>
+                                    Chennai - 600 113
+                                </td>
+                            </tr>
+                        </table>
+                        <div>
+                            <div>
+                                The Karur Vysya Bank Ltd. Credit card GST Number: 33AAACT3373J4ZA
+                            </div>
+                            <div>
+                                HSN code: 9971 Financial and related services
+                            </div>
+                            <div>
+                                Place of Supply: TAMIL NADU
+                            </div>
+                            <div>
+                                State Code: 33
+                            </div>
+                            <div>
+                                Invoice No (use this number for GST(if applicable)): 10112023R5166488
+                            </div>
+                            <div>
+                                CIN No: L65110TN1916PLC001295
+                            </div>
+                        </div>
+                    </div>
+                </li>
+            </li>
+        </ul>
+    </div>
+    <div class="signature">
+        <img src="classpath:/static/images/kvb_individual/signature.png" alt="Signature" />
+    </div>
+</div>
+</body>
+</html>
