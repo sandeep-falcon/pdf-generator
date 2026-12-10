@@ -47,6 +47,9 @@ from CSS or iText documentation and was not separately tested here.
   `NotoSans...`) means a `font-family` didn't match and a fallback was used.
 - Not allowed: web fonts (`url('https://...')`, slow and fail offline), `classpath:` URLs (iText can't
   load them), system fonts (the font provider excludes them).
+- Exception: the retail end pages keep the production rule `src: local('Arial'), url('https://...ARIAL.woff')`
+  at the user's request. Locally it converts with no warnings and embeds `ArialMT`/`Arial-BoldMT`, so
+  `local('Arial')` matches the registered file (verified). Whether the CDN is ever fetched was not tested.
 
 ## CSS that works here (verified in these templates)
 

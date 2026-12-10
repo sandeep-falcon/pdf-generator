@@ -7,7 +7,7 @@ Short and binding. Each rule links to its reason; open the link only when you ne
 1. Re-read a file right before editing it. The user edits `templates/` between requests and may have
    uncommitted changes; never revert them ([conventions](../docs/conventions.md#change-hygiene)).
 2. Editing an existing item: read it and its catalogue or doc entry first, change only what was asked,
-   then check siblings that share the pattern (corporate individual ↔ consolidated) ([templates](../docs/html-templates.md#template-catalogue)).
+   then check siblings that share the pattern (corporate individual ↔ consolidated, the six retail end pages) ([templates](../docs/html-templates.md#template-catalogue)).
 3. Put templates in `templates/`, assets in `templates/assets/`, and reference them as relative
    `assets/...` paths ([conventions](../docs/conventions.md#file-layout)).
 4. Follow the existing classes and inline styles of the same file for new content
@@ -27,7 +27,8 @@ Short and binding. Each rule links to its reason; open the link only when you ne
 9. Never fill, edit, move or remove FreeMarker syntax (`${...}`, `<#...>`, `</#...>`). Literal
    placeholders in the local PDF are expected ([FreeMarker](../docs/html-templates.md#freemarker-placeholders)).
 10. Never use JavaScript, web fonts, `classpath:` URLs or system fonts in templates
-    ([fonts](../docs/styling.md#fonts)).
+    ([fonts](../docs/styling.md#fonts)). Exception: the KVB retail end pages keep the production CDN
+    `@font-face`; don't localise it.
 11. Never change `body { width: 794px }` or shared CSS classes to fix one element
     ([units](../docs/styling.md#units-and-widths)).
 12. Never write into `templates/` or `output/` from tests; use `@TempDir` ([testing](../docs/testing.md#patterns-to-copy)).

@@ -147,7 +147,12 @@ templates/
 ├── invoice.html                         one file: HTML + CSS in <style>
 ├── kvb_corporate_consolidated_complete.html
 ├── kvb_corporate_individual.html
+├── kvb_retail_alturas_end_page.html     retail end pages: same content,
+├── kvb_retail_eternis_end_page.html     only the page 3 background image differs
 ├── kvb_retail_honour_end_page.html
+├── kvb_retail_oura_end_page.html
+├── kvb_retail_platinum_end_page.html
+├── kvb_retail_samara_end_page.html
 └── assets/
     ├── fonts/                           .ttf/.otf files, loaded automatically
     │   ├── ARIAL.TTF
@@ -192,6 +197,10 @@ Add an `@font-face` rule only if you want a browser to show the same font when y
 |------|---------|-------------|
 | `classpath:/static/...` | A Spring Boot feature; iText cannot load it | `assets/...` |
 | `url('https://...')` web fonts | Slows every conversion and fails without internet | A file in `assets/fonts` |
+
+The KVB retail end pages are the exception: they keep the production rule
+`src: local('Arial'), url('https://fonts.cdnfonts.com/...')`. `local('Arial')` matches the font from
+`assets/fonts`, so they still convert cleanly.
 
 ### HTML and CSS guidelines
 

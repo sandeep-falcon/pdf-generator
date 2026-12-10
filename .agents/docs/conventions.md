@@ -17,7 +17,8 @@ file, and production expects the same layout.
 
 - Templates: lower snake case, `<bank>_<segment>_<variant>[_<part>].html`. Existing: 
   `kvb_corporate_individual`, `kvb_corporate_consolidated_complete`,
-  `kvb_retail_honour_end_page`. `invoice.html` is the generic demo and has no bank prefix.
+  `kvb_retail_<variant>_end_page` (`honour`, `alturas`, `eternis`, `oura`, `platinum`, `samara`).
+  `invoice.html` is the generic demo and has no bank prefix.
 - Image folders: `<bank>_individual` today (`kvb_individual`, `jana_individual`), shared by every
   template of that bank.
 - Image files: lower snake case with the bank prefix where it exists (`kvb_retail_footer.jpg`). Keep

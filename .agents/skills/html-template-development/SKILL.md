@@ -27,8 +27,9 @@ and fonts. A PDF that looks wrong is [pdf-layout-fix](../pdf-layout-fix/SKILL.md
 3. Mark each page `<!-- Final Page N/M -->` above `<div class="page">`.
 4. Images go in `templates/assets/images/<bank>_individual/` (create the folder for a new bank) and are
    referenced as `assets/images/<bank>_individual/<file>`. Check the real file extension on disk.
-5. Fonts: use `font-family: "Arial", sans-serif` and the two `@font-face` rules from the anatomy. A
-   new font family needs one file per weight/style in `templates/assets/fonts/`.
+5. Fonts: use `font-family: "Arial", sans-serif` and the two `@font-face` rules from the anatomy
+   (retail end pages: keep Honour's CDN rule). A new font family needs one file per weight/style in
+   `templates/assets/fonts/`.
 6. Imported from the Spring Boot project: apply
    [html-templates.md#incoming-templates](../../docs/html-templates.md#incoming-templates). Keep all
    FreeMarker syntax as it is.
@@ -47,8 +48,9 @@ and fonts. A PDF that looks wrong is [pdf-layout-fix](../pdf-layout-fix/SKILL.md
 5. Moving or adding content above an absolutely positioned block (retail `.signature`) shifts it:
    re-check it ([styling.md#known-pitfalls](../../docs/styling.md#known-pitfalls) P1).
 6. Siblings: corporate individual ↔ consolidated share CSS and
-   static text. If the user's change is about shared content (bank text, tables, CSS), ask whether
-   the sibling should get it too, unless they already said.
+   static text; the six retail end pages are identical apart from the background image. If the
+   user's change is about shared content (bank text, tables, CSS), ask whether the sibling should
+   get it too, unless they already said.
 
 ## Verify
 
