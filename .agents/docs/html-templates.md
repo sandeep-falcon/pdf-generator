@@ -31,7 +31,7 @@ font registration), `@page { margin: 20mm 15mm 25mm 15mm; @bottom-right { conten
 ## Template catalogue
 
 Pages and images come from `.\pdf <name> -NoOpen -Inspect` on the unrendered template. Fonts on every
-page: `ArialMT`, `Arial-BoldMT` (page 4 of `kvb_corporate_individual` only `ArialMT`).
+page: `ArialMT`, `Arial-BoldMT`.
 
 | Template | Pages | Images per page | Assets | Special positioning | Known warnings |
 |----------|-------|-----------------|--------|---------------------|----------------|
@@ -44,8 +44,10 @@ Notes:
 - The `Last row is not completed` warnings come from the transactions table: with the FreeMarker tags
   printed as text, its one `<tr>` holds all branches' `<td>`s. Removing the `<#list>` block removes both
   warnings (tested on `kvb_corporate_individual`). Production renders the list first. Treat them as the baseline, not as errors.
-- In `kvb_corporate_individual` the page comments read `Final Page 1/2`, `2/2`, `3/3`; the file really
-  has four `.page` divs (Main + three final pages).
+- The corporate siblings share the same final pages: page 3 has the interest tables and the joining/annual
+  fee table, page 4 has the EMI table, grievance officer table and `.gst-signature-row` in one
+  `.static-info-container`. They differ only in the individual file's CIF/EMAIL lines and its
+  5-column reward table (`.reward-list-table`, adds `${rewardExpireNext30Days}`).
 - `kvb_retail_eternis_end_page` (Honour's former sibling) is not in the repo, and its image
   `kvb_eternis.png` was deleted in commit `31be217`. Honour has no sibling today.
 

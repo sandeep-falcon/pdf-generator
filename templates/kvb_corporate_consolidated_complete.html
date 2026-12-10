@@ -245,6 +245,7 @@
             width: 43%;
             display: inline-block;
             vertical-align: top;
+            margin-top: -25px; /* lift the right column so it lines up with the GST details */
         }
         .signature .signature-image {
             text-align: center;
@@ -333,19 +334,21 @@
     <div class="account_summary_container">
         <table class="account_summary_table">
             <tr>
-                <td colspan="4" class="centre-align-horizontal brown-row"><b>ACCOUNT SUMMARY (Rs.)</b></td>
+                <td colspan="5" class="centre-align-horizontal brown-row"><b>ACCOUNT SUMMARY (Rs.)</b></td>
             </tr>
             <tr>
                 <td class="centre-align-horizontal yellow-row"><b>Opening Balance</b></td>
                 <td class="centre-align-horizontal yellow-row"><b>Purchase & other charges</b></td>
                 <td class="centre-align-horizontal yellow-row"><b>Payment & other credits</b></td>
                 <td class="centre-align-horizontal yellow-row"><b>Net Outstanding Balance</b></td>
+                <td class="centre-align-horizontal yellow-row"><b>Available Credit Limit</b></td>
             </tr>
             <tr>
                 <td class="centre-align-horizontal yellow-row">${openingBalance}</td>
                 <td class="centre-align-horizontal yellow-row">${purchases}</td>
                 <td class="centre-align-horizontal yellow-row">${payments}</td>
                 <td class="centre-align-horizontal yellow-row">${closingBalance}</td>
+                <td class="centre-align-horizontal yellow-row">${availablecreditlimit}</td>
             </tr>
         </table>
     </div>
