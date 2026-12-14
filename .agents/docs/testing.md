@@ -21,7 +21,8 @@ the job; [pdf-verification](../skills/pdf-verification/SKILL.md) still decides w
 |-------|--------|
 | `HtmlToPdfConverterTest` | Simple HTML + nested output folders; `templates/invoice.html` (text, `Page 1 of 1` footer, logo XObject, Arial); fonts from an `assets/fonts` folder next to the HTML; missing HTML; refusing to overwrite the input. |
 | `PdfInspectorTest` | Invoice report (1 page, Arial, ≥ 1 image, no text unless asked); subset prefix removed; per-page text on a 2-page document; missing PDF. |
-| `AppTest` | `defaultOutputFor`; writing to the default output folder; exit codes; `--inspect` output, `--text`, and its error exit codes. |
+| `AppTest` | `defaultOutputFor`; writing to the default output folder; exit codes; `--inspect` output, `--text`, and its error exit codes; `parseWatch` forms, `--watch` exit codes 1/2, and `watcherFor` converting a real edit and printing the report. |
+| `DocumentWatcherTest` | Rebuild on the second poll after an HTML, image, new-font or deleted-asset change; other `.html` and files outside `assets` ignored; `Changed:` lists at most 3; conversion and report failures print once and watching goes on; edit during a conversion rebuilds again; a PDF inside `assets` doesn't retrigger; `start()` converts only for a missing or older PDF; `run()` returns when interrupted. |
 
 ## Patterns to copy
 
@@ -37,6 +38,11 @@ the job; [pdf-verification](../skills/pdf-verification/SKILL.md) still decides w
 - CLI output: call `App.run(args, tempDir, printStream)` with a `PrintStream` over a
   `ByteArrayOutputStream` (see `AppTest.runAndCapture`).
 - Failure cases: `assertThrows(FileNotFoundException.class, ...)` and check the message names the path.
+- Watch behaviour: call `DocumentWatcher.poll()` and `start()` directly, never `run()` with sleeps. After
+  each write, set a later time with `Files.setLastModifiedTime`, so a change never depends on the file
+  system's timestamp resolution (`DocumentWatcherTest.write`). A change needs two polls: `assertFalse`,
+  then `assertTrue`. Pass a lambda `Step` that counts calls or throws, and a capturing `PrintStream`.
+- A test that could block (anything reaching `App.run` with `--watch`) gets `@Timeout`.
 - Put the failure detail in the assertion message, e.g. `assertTrue(text.contains("X"), text)`.
 
 ## Expected noise

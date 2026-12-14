@@ -11,6 +11,7 @@
         .\pdf invoice -NoOpen                     (don't open the PDF afterwards)
         .\pdf invoice -NoOpen -Inspect            (also print pages, fonts and image counts)
         .\pdf invoice -NoOpen -Text               (same, plus the text of each page)
+        .\pdf invoice -Watch                      (convert again on every save of the HTML or assets\)
         .\pdf -All                                (convert every document in templates\, open none)
         .\pdf                                     (show usage and the documents in templates\)
 #>
@@ -18,6 +19,7 @@ param(
     [Parameter(Position = 0)]
     [string]$Document,
     [switch]$All,
+    [switch]$Watch,
     [switch]$NoOpen,
     [switch]$Inspect,
     [switch]$Text,
@@ -32,11 +34,12 @@ $jar = Join-Path $repo 'target\pdf-generator.jar'
 $minJavaVersion = 21
 
 function Show-Usage {
-    Write-Host 'Usage: .\pdf <document> [-NoOpen] [-Inspect] [-Text]'
+    Write-Host 'Usage: .\pdf <document> [-Watch] [-NoOpen] [-Inspect] [-Text]'
     Write-Host '       .\pdf -All [-Inspect] [-Text]'
     Write-Host ''
     Write-Host '  <document>  name of a file in templates\ (with or without .html), or a path to an HTML file'
     Write-Host '  -All        convert every document in templates\ and keep going past failures; opens no PDF'
+    Write-Host '  -Watch      keep running and convert again whenever the HTML or a file under assets\ changes; Ctrl+C stops'
     Write-Host '  -NoOpen     do not open the PDF after creating it'
     Write-Host '  -Inspect    print one line per page with its fonts and image count'
     Write-Host '  -Text       like -Inspect, and also print the text of each page'
@@ -115,6 +118,12 @@ function Get-PdfPath([string]$htmlPath) {
 if ($Help -or $Document -in @('--help', '/?')) { Show-Usage; exit 0 }
 if ($All -and $Document) {
     Write-Host 'ERROR: Give either a document or -All, not both.' -ForegroundColor Red
+    Write-Host ''
+    Show-Usage
+    exit 2
+}
+if ($Watch -and $All) {
+    Write-Host 'ERROR: -Watch works with one document, not with -All.' -ForegroundColor Red
     Write-Host ''
     Show-Usage
     exit 2
@@ -215,4 +224,16 @@ if ($All) {
     exit 0
 }
 if (-not $NoOpen) { Invoke-Item -LiteralPath (Get-PdfPath $htmlFiles[0]) }
+
+# --- 6. -Watch: keep converting on every change until Ctrl+C ----------------------------------
+# The PDF is already up to date, so Java only converts again when a file changes. A failed
+# conversion is printed and watching goes on.
+if ($Watch) {
+    $watchArgs = @()
+    if ($Inspect -or $Text) { $watchArgs += $javaOptions }
+    $watchArgs += @('-jar', $jar, '--watch', $htmlFiles[0], (Get-PdfPath $htmlFiles[0]))
+    if ($Text) { $watchArgs += '--text' } elseif ($Inspect) { $watchArgs += '--inspect' }
+    & $java @watchArgs
+    exit $LASTEXITCODE
+}
 exit 0

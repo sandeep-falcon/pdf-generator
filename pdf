@@ -8,6 +8,7 @@
 #   ./pdf invoice -NoOpen                 (don't open the PDF afterwards)
 #   ./pdf invoice -NoOpen -Inspect        (also print pages, fonts and image counts)
 #   ./pdf invoice -NoOpen -Text           (same, plus the text of each page)
+#   ./pdf invoice -Watch                  (convert again on every save of the HTML or assets/)
 #   ./pdf -All                            (convert every document in templates/, open none)
 
 repo=$(cd "$(dirname "$0")" && pwd)
@@ -17,11 +18,12 @@ jar="$repo/target/pdf-generator.jar"
 min_java_version=21
 
 show_usage() {
-    echo 'Usage: ./pdf <document> [-NoOpen] [-Inspect] [-Text]'
+    echo 'Usage: ./pdf <document> [-Watch] [-NoOpen] [-Inspect] [-Text]'
     echo '       ./pdf -All [-Inspect] [-Text]'
     echo ''
     echo '  <document>  name of a file in templates/ (with or without .html), or a path to an HTML file'
     echo '  -All        convert every document in templates/ and keep going past failures; opens no PDF'
+    echo '  -Watch      keep running and convert again whenever the HTML or a file under assets/ changes; Ctrl+C stops'
     echo '  -NoOpen     do not open the PDF after creating it'
     echo '  -Inspect    print one line per page with its fonts and image count'
     echo '  -Text       like -Inspect, and also print the text of each page'
@@ -104,12 +106,14 @@ convert_one() {
 # --- 1. Read the arguments (same flags as the Windows script, any letter case) -----------------
 document=''
 all=0
+watch=0
 no_open=0
 inspect=0
 text=0
 for arg in "$@"; do
     case "$(echo "$arg" | tr '[:upper:]' '[:lower:]')" in
         -all|--all) all=1 ;;
+        -watch|--watch) watch=1 ;;
         -noopen|--no-open) no_open=1 ;;
         -inspect|--inspect) inspect=1 ;;
         -text|--text) text=1 ;;
@@ -124,6 +128,9 @@ for arg in "$@"; do
 done
 if [ "$all" = 1 ] && [ -n "$document" ]; then
     echo 'ERROR: Give either a document or -All, not both.' >&2; echo ''; show_usage; exit 2
+fi
+if [ "$all" = 1 ] && [ "$watch" = 1 ]; then
+    echo 'ERROR: -Watch works with one document, not with -All.' >&2; echo ''; show_usage; exit 2
 fi
 if [ "$all" = 0 ] && [ -z "$document" ]; then show_usage; exit 2; fi
 
@@ -199,5 +206,22 @@ if [ "$no_open" = 0 ]; then
     else
         echo "PDF: $pdf"
     fi
+fi
+
+# --- 7. -Watch: keep converting on every change until Ctrl+C ----------------------------------
+# The PDF is already up to date, so Java only converts again when a file changes. A failed
+# conversion is printed and watching goes on. exec hands Ctrl+C straight to Java.
+if [ "$watch" = 1 ]; then
+    set -- -jar "$jar" --watch "$html" "$pdf"
+    if [ "$text" = 1 ]; then
+        set -- "$@" --text
+    elif [ "$inspect" = 1 ]; then
+        set -- "$@" --inspect
+    fi
+    # Same Java 24+ flag as in convert_one, for the report printed after each conversion.
+    if { [ "$inspect" = 1 ] || [ "$text" = 1 ]; } && [ "$(java_major_version "$java_home")" -ge 24 ]; then
+        set -- --sun-misc-unsafe-memory-access=allow "$@"
+    fi
+    exec "$java" "$@"
 fi
 exit 0
