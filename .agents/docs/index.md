@@ -19,6 +19,7 @@ Run from the repo root `d:\LEARNING\pdf-generator`.
 | Convert, inspect, don't open | `.\pdf <name> -NoOpen -Inspect` |
 | Convert and inspect every template | `.\pdf -All -Inspect` |
 | Same, plus page text | `.\pdf <name> -NoOpen -Text` |
+| Convert again on every save until Ctrl+C (blocks; agents run it in the background) | `.\pdf <name> -Watch` |
 | Build and run all tests | `.\mvnw.cmd -B -ntp package` (CI runs it on every OS: [testing.md#ci](testing.md#ci)) |
 | List documents in `templates\` | `.\pdf` |
 

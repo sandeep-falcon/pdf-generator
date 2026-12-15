@@ -47,11 +47,41 @@ recursively, keeps files matching `(?i).+\.(ttf|otf)`, sorts them, and adds each
 - `run(String[], Path)` delegates to `run(String[], Path, PrintStream out)` with `System.out`. Tests
   pass their own stream to read the output. Error messages always go to `System.err`.
 - Mode selection: `-h`/`--help` alone → usage, exit 0. First argument `--inspect` (`INSPECT`) →
-  inspect mode, optional third argument must be `--text` (`TEXT`). Otherwise 1 or 2 arguments →
-  convert; anything else → usage, exit 2.
+  inspect mode, optional third argument must be `--text` (`TEXT`). First argument `--watch`
+  (`WATCH`) → watch mode. Otherwise 1 or 2 arguments → convert; anything else → usage, exit 2.
+- Watch mode: `parseWatch(String[], Path)` returns a `WatchOptions(html, pdf, inspect, text)` record
+  or null (usage, exit 2). It accepts 1 or 2 paths that don't start with `--`, then at most one of
+  `--inspect`/`--text` as the last argument; `--text` sets both flags. The PDF defaults to
+  `defaultOutputFor`. Before watching, a missing HTML or `pdf == html` prints `Watch failed: ...`
+  and returns 1. `watcherFor(WatchOptions, PrintStream)` builds the `DocumentWatcher` (convert with
+  `HtmlToPdfConverter`, report with `formatReport` when inspecting, errors to `System.err`), then
+  `run()` blocks until the JVM is stopped.
 - `defaultOutputFor(Path html, Path outputDir)` → `<outputDir>/<name without last extension>.pdf`.
 - `formatReport(Report)` builds the inspect output described in
   [cli-and-scripts.md#inspect-output](cli-and-scripts.md#inspect-output).
+
+## DocumentWatcher
+
+Package-private. `new DocumentWatcher(html, pdf, convert, report, out, err)`; `Step` is
+`(Path html, Path pdf) throws IOException`, `report` may be null. Output lines are in
+[cli-and-scripts.md#watch-output](cli-and-scripts.md#watch-output).
+
+- `snapshot()`: `FileState(lastModifiedTime, size)` of the HTML file and every regular file under
+  `<HTML folder>/assets` (`ASSETS_DIR`, `Files.walk`), without the PDF path, so a PDF written into
+  `assets` can't retrigger. A missing file is left out (that's how a deletion shows). Returns null if
+  a file vanishes mid-walk.
+- State: `lastBuilt` (snapshot taken just before the last rebuild started) and `previous` (last poll).
+  The constructor sets both to the current snapshot.
+- `poll()`: snapshot differs from `previous` (or is null) → remember it, false. Equals `lastBuilt` →
+  false. Otherwise print `Changed:`, set `lastBuilt`, rebuild, return true (even if it failed). So a
+  save is rebuilt on the second poll, an edit during a conversion causes one more rebuild, and a
+  failure prints once.
+- Rebuild: `convert`; on `IOException | RuntimeException` print `Conversion failed` to `err` and skip
+  the report. Then `PDF created:`, then `report`, whose failure prints `Inspection failed`. Nothing is
+  thrown, so watching never stops.
+- `start()`: prints `Watching ...`; converts only when the PDF is missing or older than a file in the
+  snapshot.
+- `run()`: `start()`, then `sleep(POLL_INTERVAL)` (500 ms) → `poll()` until interrupted.
 
 ## Logging
 
@@ -67,6 +97,7 @@ a rebuild (the staleness check in `pdf.ps1` covers `src/main/**`).
 | Converter option (page size, default CSS, custom resource retriever, media type) | `HtmlToPdfConverter.convert`, on `ConverterProperties` before `convertToPdf` | Add a constructor or overload; keep `convert(Path, Path)` behaviour unchanged. |
 | New font rules | `fontProviderWith` | Keep loading from bytes. |
 | New CLI flag or mode | `App.run(String[], Path, PrintStream)` + `printUsage` | Reuse exit codes 0/1/2. Then add the switch to `pdf.ps1`. |
+| What triggers a watch rebuild, or its timing | `DocumentWatcher.snapshot` / `POLL_INTERVAL` | Test with `poll()`/`start()` directly, no sleeps ([testing.md#patterns-to-copy](testing.md#patterns-to-copy)). |
 | More inspection data | `PdfInspector.PageInfo` + `App.formatReport` | Keep one line per page. |
 | New dependency | `pom.xml` | Check the shade plugin still builds; iText modules go in the pinned list ([architecture.md#dependency-pinning](architecture.md#dependency-pinning)). |
 

@@ -12,8 +12,13 @@ flowchart LR
     PS -->|mvnw.cmd package -DskipTests<br/>only when stale| JAR[(target/pdf-generator.jar)]
     PS -->|java -jar jar html pdf| APP[App]
     PS -->|java -jar jar --inspect pdf| APP
+    PS -->|java -jar jar --watch html pdf<br/>only with -Watch| APP
     APP --> CONV[HtmlToPdfConverter]
     APP --> INSP[PdfInspector]
+    APP --> WATCH[DocumentWatcher]
+    WATCH -->|on every change| CONV
+    HTML -.->|polled every 500 ms| WATCH
+    ASSETS -.->|polled every 500 ms| WATCH
     CONV -->|HtmlConverter.convertToPdf| ITEXT[iText pdfHTML 6.3.4<br/>Core 9.8.1]
     INSP -->|PdfReader, PdfTextExtractor| ITEXT
     HTML[templates/name.html] --> CONV
@@ -30,6 +35,7 @@ flowchart LR
 | CLI entry point | `src/main/java/.../App.java` | Parses arguments, picks convert or `--inspect` mode, maps results to exit codes. |
 | Converter | `src/main/java/.../HtmlToPdfConverter.java` | Configures pdfHTML (base URI, fonts) and writes the PDF. |
 | Inspector | `src/main/java/.../PdfInspector.java` | Reads a PDF back and reports pages, fonts, images, text. |
+| Watcher | `src/main/java/.../DocumentWatcher.java` | `--watch`: polls the HTML and its `assets/` folder and converts again after each change. |
 | Logging config | `src/main/resources/simplelogger.properties` | Shows iText warnings on the console (level `warn`). |
 | Build | `pom.xml`, `mvnw.cmd`, `.mvn/wrapper/` | Compiles, tests, shades everything into one runnable jar. |
 | Documents | `templates/*.html`, `templates/assets/` | The templates and the files they reference. |
@@ -53,6 +59,10 @@ Java package: `dev.pdfgenerator` (same as the Maven groupId). Class details are 
 | `pdf` is plain `sh`, not a `pwsh` wrapper | macOS doesn't ship PowerShell, and zsh reads `.\pdf` as `.pdf`, so Mac users need `./pdf` with no extra install. |
 | Rebuild only when `pom.xml` or `src/main/**` is newer than the jar | Editing HTML, CSS, images or fonts never needs a build. |
 | `--inspect` in the same jar | Agents and the user can check a PDF without a viewer or extra tools. |
+| Watch loop in Java (`--watch`); the launchers only pass `-Watch` on | One implementation with JUnit tests for all three OSes, and the JVM stays warm, so only the first conversion pays start-up. Java code changes need a restart. |
+| Polling mtime + size every 500 ms, not `WatchService` | `WatchService` doesn't watch subfolders and falls back to slow polling on macOS. A rebuild waits for one unchanged poll, because editors save in several steps. |
+| Watch the whole `assets/` folder, not only files the HTML links | Fonts in `assets/fonts` are used without a link. An unrelated asset edit costs one harmless rebuild; parsing the HTML for paths would be more code and edge cases (user's choice). |
+| Watch mode never exits on a conversion error and doesn't reopen the PDF | A typo or a locking viewer (Adobe) must not end the session; reopening piles up viewer windows. Reloading viewers (SumatraPDF, Skim, Evince) show each rebuild. |
 
 ## Dependency pinning
 

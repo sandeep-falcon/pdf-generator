@@ -15,7 +15,7 @@ sequenceDiagram
     participant H as HtmlToPdfConverter
     participant I as iText pdfHTML
     participant P as PdfInspector
-    U->>C: .\pdf name [-NoOpen] [-Inspect] [-Text]
+    U->>C: .\pdf name [-Watch] [-NoOpen] [-Inspect] [-Text]
     C->>S: powershell.exe -NoProfile -ExecutionPolicy Bypass -File
     S->>S: 1. resolve HTML: path, templates\name, templates\name.html
     S->>S: check output\name.pdf is not locked
@@ -36,6 +36,15 @@ sequenceDiagram
     end
     opt 6. without -NoOpen
         S->>U: Invoke-Item pdf (default viewer)
+    end
+    opt 7. -Watch
+        S->>A: --watch html pdf [--inspect|--text]
+        A-->>U: "Watching ..." (PDF is current, so no conversion yet)
+        loop every 500 ms until Ctrl+C
+            A->>A: DocumentWatcher.poll(): HTML + assets\** changed, then quiet for one poll?
+            A->>H: convert(html, pdf), then the report when asked
+            A-->>U: "HH:mm:ss Changed: ...", "HH:mm:ss PDF created: ..." or "... Conversion failed: ..."
+        end
     end
 ```
 
@@ -60,6 +69,7 @@ names, and never opens a PDF.
 |-------|-----------|---------|------|
 | `pdf.ps1` | no argument | usage + document list | 2 |
 | `pdf.ps1` | a document and `-All` together | `ERROR: Give either a document or -All, not both.` + usage | 2 |
+| `pdf.ps1` | `-Watch` and `-All` together | `ERROR: -Watch works with one document, not with -All.` + usage | 2 |
 | `pdf.ps1` | `-All` and no `templates\*.html` | `ERROR: There are no .html files in <templates>.` | 1 |
 | `pdf.ps1` | `-All` and one or more documents locked or failed | the usual messages for each, then `Converted <n> of <total> ...` and `Failed:` with their names; the others are still converted | 1 |
 | `pdf.ps1` | document not found | `ERROR: Can't find '<doc>' (looked in the current folder and in templates\).` + usage | 1 |
@@ -67,6 +77,9 @@ names, and never opens a PDF.
 | `pdf.ps1` | no JDK 21+ | `ERROR: Java 21 or newer was not found. Install it with: winget install ...` | 1 |
 | `pdf.ps1` | Maven build fails | `ERROR: Build failed. See the messages above.` | 1 |
 | `App` | wrong argument count | usage on stdout | 2 |
+| `App --watch` | HTML missing, or output equals input | `Watch failed: HTML file not found: <path>` / `Watch failed: Output path must differ ...` (stderr) | 1 |
+| `DocumentWatcher` | conversion fails while watching (locked PDF, missing HTML, iText error) | `HH:mm:ss Conversion failed: <message>` (stderr), once per change; watching goes on | none |
+| `DocumentWatcher` | report fails while watching | `HH:mm:ss Inspection failed: <message>` (stderr); watching goes on | none |
 | `HtmlToPdfConverter` | HTML missing | `Conversion failed: HTML file not found: <path>` (stderr) | 1 |
 | `HtmlToPdfConverter` | output path equals input | `Conversion failed: Output path must differ from the input HTML file: <path>` | 1 |
 | pdfHTML | I/O or runtime error | `Conversion failed: <message>`, partial PDF deleted | 1 |

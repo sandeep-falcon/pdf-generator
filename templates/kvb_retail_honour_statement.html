@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="">
+<head>
+    <title></title>
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8"/>
+    <style>
+        /* Common CSS Styling */
+        @font-face {
+            font-family: "Arial";
+            src: local('Arial'), url('https://fonts.cdnfonts.com/s/29105/ARIAL.woff') format('woff');
+        }
+        /* Only applies to PDF, not visible in HTML */
+        @page {
+            @bottom-center {
+                content: url("assets/images/kvb_individual/kvb_retail_footer.jpg");
+                width: auto;
+                height: auto;
+            }
+        }
+        body {
+            font-family: "Arial", sans-serif;
+            margin: 0 auto;
+            padding: 0;
+            width: 794px;
+        }
+        .page {
+            width: 100%;
+            page-break-before: always;
+        }
+        .decorative_label {
+            width: 100%;
+            padding: 5px 0;
+            font-size: 14px;
+            color: #E4C6A1;
+            background: linear-gradient(to right, #006C2F, #00310D);
+            border-radius: 10px;
+            font-weight: bold;
+            box-sizing: border-box;
+        }
+        .grey-row {
+            background-color: #DDDDDD;
+        }
+        .text-bold {
+            font-weight: bold;
+        }
+        .text-underline {
+            text-decoration: underline;
+        }
+        .centre-align-horizontal {
+            text-align: center;
+        }
+        .full-width {
+            width: 100%;
+        }
+
+        /* CSS for main Page Logo */
+        .page .banner-image-container {
+            position: relative;
+            display: block;
+            width: 100%;
+        }
+        .page .banner-image-container img {
+            height: 90px;
+            display: block;
+            margin: 0 auto;
+        }
+        .page .banner-image-container .banner-image-data {
+            font-size: 10px;
+        }
+
+        /* CSS for main Page containers */
+        .page .user_details_container {
+            width: 100%;
+            position: relative;
+            display: block;
+            font-size: 10px;
+        }
+
+        .page .statement_summary_container {
+            width: 100%;
+            display: block;
+            font-size: 10px;
+        }
+
+        .page .statement_summary_container_2 {
+            margin-top: 5px;
+            width: 100%;
+            display: block;
+            font-size: 10px;
+        }
+
+        /* CSS for main Page user details section */
+        .page .user_details_container img {
+            width: 100%;
+            display: block;
+            margin: 0 auto;
+        }
+        .page .user_details_container .user_details {
+            position: absolute;
+            top: 15px;
+            left: 25px;
+            z-index: 2;
+            line-height: 20px;
+            width: 55%;
+            font-size: 12px;
+        }
+
+        /* CSS for main Page statement summary table */
+        .page .statement_summary_container .statement_details_table {
+            width: 100%;
+            font-size: 11px;
+            border-collapse: separate;
+            border-spacing: 4px;
+        }
+        .statement_details_table td {
+            padding: 4px;
+            position: relative;
+        }
+        .statement_table_label, .statement_table_value {
+            margin-block-start: 0;
+            margin-block-end: 0;
+            display: inline-block;
+        }
+        .statement_table_value {
+            position: absolute;
+            top: 5px;
+            left: 140px;
+        }
+
+        /* CSS for main Page payment summary */
+        .page .transactions-container {
+            margin-top: 10px;
+            font-size: 11px;
+        }
+
+        /* CSS for main Page address block */
+        .page .statement_summary_container .user_details_container {
+            width: 50%;
+            display: inline-block;
+            vertical-align: top;
+            padding-left: 20px;
+        }
+
+        /* CSS for main Page payment summary */
+        .page .statement_summary_container_2 .statement_summary_table {
+            width: 100%;
+            margin-top: 5px;
+            border-collapse: collapse;
+        }
+
+        /* CSS for main Page payment summary table */
+        .page .statement_summary_container_2 .left_section {
+            width: 50%;
+            vertical-align: top;
+            padding-right: 10px;
+        }
+        .page .statement_summary_container_2 .left_section .card_number_label {
+            margin: 5px 0 2px;
+            padding-top: 10px;
+            padding-bottom: 10px;
+            padding-left: 10px;
+        }
+        .card-value {
+            margin-left: 20px;
+        }
+        .page .statement_summary_container_2 .account_table_inner {
+            font-size: 11px;
+            width: 100%;
+            border-collapse: collapse;
+        }
+        .page .statement_summary_container_2 .account_table_inner td {
+            padding-top: 8px;
+            padding-bottom: 8px;
+            border: 1px solid black;
+        }
+        .page .statement_summary_container_2 .account_table_inner td:first-child {
+            padding-left: 10px;
+        }
+        .page .statement_summary_container_2 .account_table_inner td:last-child {
+            text-align: right;
+            padding-right: 10px;
+        }
+
+        /* CSS for main Page account number container */
+        .page .statement_summary_container_2 .home_loan_section {
+            width: 50%;
+            vertical-align: top;
+        }
+        .page .statement_summary_container_2 .home_loan_section img {
+            display: block;
+            width: 100%;
+            height: 243px; /* same height as the card number row + account table */
+            margin-top: 4px; /* top edge level with the card number row */
+        }
+
+        /* CSS for transaction table */
+        .page .transactions-container .transactions-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 10px;
+        }
+        .page .transactions-container .transactions-table td,
+        .page .transactions-container .transactions-table th {
+            border: 2px solid white;
+            padding: 5px 10px 5px 10px;
+            vertical-align: middle;
+        }
+        .transaction_credit, .transaction_amount {
+            margin-block-start: 0;
+            margin-block-end: 0;
+            display: inline-block;
+        }
+        .transaction_credit {
+            float: right;
+        }
+        .loans-table {
+            margin-top: 5px;
+            page-break-inside: avoid;
+        }
+        .loans-table td {
+            padding: 5px 0;
+            border: 1px solid black;
+        }
+        .nominee-table {
+            margin-top: 5px;
+            page-break-inside: avoid;
+        }
+        .nominee-table td {
+            padding: 5px 0;
+            border: 1px solid black;
+        }
+        .rewards-table {
+            margin-top: 5px;
+            page-break-inside: avoid;
+        }
+        .rewards-table td {
+            width: 20%;
+            padding: 5px 0;
+            border: 1px solid black;
+        }
+
+        .page .statement-end-text {
+            display: flex;
+            justify-content: center;
+            font-size: 0.70em;
+        }
+        .list-table {
+            margin-top: 8px;
+            margin-bottom: 8px;
+            border: 1px solid black;
+            font-size: 0.7em;
+            border-collapse: collapse;
+            width: 100%;
+        }
+        .list-table td {
+            border: 1px solid black;
+            padding: 2px;
+        }
+        .list-table th {
+            text-align: center;
+            padding: 5px;
+            border: 1px solid black;
+        }
+        .static-info-list {
+            padding-left: 40px;
+            padding-right: 40px;
+        }
+
+        .page .static-info-container {
+            font-size: 0.75em;
+            border: 1px solid black;
+            border-radius: 15px;
+        }
+
+        .company-letterhead {
+            position: relative;
+        }
+        .company-letterhead .company-letterhead-table {
+            width: 60%;
+        }
+        .signature {
+            width: 40%;
+            position: absolute;
+            top: -15px;
+            right: -20px;
+        }
+        .signature img {
+            width: 200px;
+        }
+
+    </style>
+</head>
+<body>
+<!-- Main Page -->
+<div class="page">
+
+    <div class="banner-image-container centre-align-horizontal">
+        <img src="assets/images/kvb_individual/kvb_retail_bank_logo.jpg" alt="Banner" />
+        <p class="banner-image-data"><b>THE KARUR VYSYA BANK</b> LIMITED, Registered Central Office No. 20 Erode Road, Vadivel Nagar, L.N.S Karur - 639002.<br/>Phone: 04324 - 269000 | FAX: 04324 - 225514 | CIN: L65110TN1916PLC001295 </p>
+    </div>
+
+    <div class="user_details_container">
+        <img src="assets/images/kvb_individual/kvb_retail_user_details_banner.jpg" alt="Banner" />
+        <p class="user_details">
+            ${customerName}<br/>
+            <b>CIF :</b> ${customerCif} <br/>
+            <b>email :</b> ${customerEmail} <br/>
+            ${customerAddress} <br/>
+            ${customerCity} <br/>
+            ${customerState}&nbsp;${customerPinCode} <br/>
+        </p>
+    </div>
+
+    <div class="statement_summary_container">
+        <table class="statement_details_table">
+            <tr class="grey-row">
+                <td colspan="2">
+                    <p class="statement_table_label">STATEMENT PERIOD</p>
+                    <p class="statement_table_value">${openingDate} TO ${closingDate}</p>
+                </td>
+            </tr>
+            <tr class="grey-row">
+                <td>
+                    <p class="statement_table_label">STATEMENT DATE</p>
+                    <p class="statement_table_value">${closingDate}</p>
+                </td>
+                <td>
+                    <p class="statement_table_label">PAYMENT DUE DATE</p>
+                    <p class="statement_table_value">${dueDate}</p>
+                </td>
+            </tr>
+            <tr class="grey-row">
+                <td>
+                    <p class="statement_table_label">TOTAL AMOUNT DUE</p>
+                    <p class="statement_table_value">${totalAmountDue}</p>
+                </td>
+                <td>
+                    <p class="statement_table_label">MINIMUM AMOUNT DUE</p>
+                    <p class="statement_table_value">${minAmountDue}</p>
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="statement_summary_container_2">
+        <label class="decorative_label centre-align-horizontal" style="display: block">ACCOUNT DETAILS</label>
+        <table class="statement_summary_table">
+            <tr>
+                <td class="left_section">
+                    <p class="grey-row text-bold card_number_label"><span>CARD NUMBER</span><span class="card-value">${cardNumber}</span> </p>
+                    <table class="account_table_inner">
+                        <colgroup>
+                            <col style="width: 65%">
+                            <col style="width: 35%">
+                        </colgroup>
+                        <tr>
+                            <td>TOTAL CREDIT LIMIT</td>
+                            <td>${totalCreditLimit}</td>
+                        </tr>
+                        <tr>
+                            <td>CASH LIMIT</td>
+                            <td>${cashLimit}</td>
+                        </tr>
+                        <tr>
+                            <td>OPENING BALANCE</td>
+                            <td>${openingBalance}</td>
+                        </tr>
+                        <tr>
+                            <td>PURCHASE & OTHER CHARGES</td>
+                            <td>${purchases}</td>
+                        </tr>
+                        <tr>
+                            <td>PAYMENTS & OTHER CREDITS</td>
+                            <td>${payments}</td>
+                        </tr>
+                        <tr>
+                            <td>NET OUTSTANDING BALANCE</td>
+                            <td>${closingBalance}</td>
+                        </tr>
+                        <tr>
+                            <td>AVAILABLE CREDIT LIMIT</td>
+                            <td>${availableCreditLimit}</td>
+                        </tr>
+                    </table>
+                </td>
+                <td class="home_loan_section">
+                    <img src="assets/images/kvb_individual/kvb_retail_home_loan.jpg" alt="Home Loan Image" />
+                </td>
+            </tr>
+        </table>
+    </div>
+
+    <div class="transactions-container">
+        <table style="width: 100%">
+            <tbody>
+
+                <!-- Transaction table -->
+                <tr><td>
+                    <table class="transactions-table">
+                        <thead>
+                            <!-- Transaction Details Label -->
+                            <tr>
+                                <th colspan="3" class="decorative_label centre-align-horizontal">TRANSACTION DETAILS</th>
+                            </tr>
+                            <tr>
+                                <td class="centre-align-horizontal text-bold" style="width: 15%">DATE</td>
+                                <td class="centre-align-horizontal text-bold" style="width: 70%">TRANSACTION PARTICULARS</td>
+                                <td class="centre-align-horizontal text-bold" style="width: 15%"><b>AMOUNT</b></td>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <#list transactionList as txn>
+                                <#if txn.date??>
+                                    <tr class="grey-row transaction-table-row">
+                                        <td style="width: 15%">${txn.date}</td>
+                                        <td style="width: 70%">${txn.description}</td>
+                                        <#if txn.transactionType?upper_case == "CREDIT">
+                                            <td style="width: 15%"><p class="transaction_amount">${txn.amount}</p><p class="transaction_credit">CR</p></td>
+                                        <#else>
+                                            <td style="width: 15%"><p class="transaction_amount">${txn.amount}</p></td>
+                                        </#if>
+                                    </tr>
+                                <#else>
+                                    <tr>
+                                        <td colspan="3" class="centre-align-horizontal text-bold">${txn.cardId}</td>
+                                    </tr>
+                                </#if>
+                            </#list>
+                        </tbody>
+                    </table>
+                </td></tr>
+                <tr>
+                    <td class="text-bold centre-align-horizontal" style="font-size: 12px">
+                        *&nbsp;END OF THE STATEMENT&nbsp;*
+                    </td>
+                </tr>
+                <tr><td>
+                        <p style="font-size: 8px;"><strong>Note: "EMI summary listed only for EMI availed after 31st Dec 2024. For the EMI details availed before 1st Jan 2025, kindly contact the call center - 1800 419 6500 or write your query to creditcardsupport@kvb.bank.in"</strong></p>
+                    <#if emiData?has_content>
+                        <table class="loans-table full-width centre-align-horizontal">
+                            <tr>
+                                <th colspan="9" class="decorative_label" style="margin-bottom: 5px">EMI LOAN SUMMARY</th>
+                            </tr>
+                            <!-- Spacer row -->
+                            <tr><td colspan="2" style="height: 2px; padding: 0; border: none"></td></tr>
+                            <tr class="text-bold">
+                                <td style="width: 16%">LOAN NUMBER</td>
+                                <td style="width: 10%">LOAN BOOKED DATE</td>
+                                <td style="width: 10%">LOAN AMOUNT</td>
+                                <td style="width: 10%">LOAN TENURE</td>
+                                <td style="width: 10%">BALANCE TENURE</td>
+                                <td style="width: 10%">RATE OF INTEREST</td>
+                                <td style="width: 10%">EMI</td>
+                                <td style="width: 17%">BALANCE PRINCIPAL OUTSTANDING</td>
+                                <td style="width: 17%">BALANCE INTEREST OUTSTANDING</td>
+                            </tr>
+                                <#list emiData as emi>
+                                    <tr class="grey-row">
+                                        <td>${emi.loanId}</td>
+                                        <td>${emi.createdOn}</td>
+                                        <td>${emi.loanAmount}</td>
+                                        <td>${emi.totalTenure}</td>
+                                        <td>${emi.balanceTenure}</td>
+                                        <td>${emi.rateOfInterest}</td>
+                                        <td>${emi.emiAmount}</td>
+                                        <td>${emi.outstandingPrincipal}</td>
+                                        <td>${emi.outstandingInterest}</td>
+                                    </tr>
+                                </#list>
+                        </table>
+                    </#if>
+                        <table class="nominee-table full-width centre-align-horizontal">
+                            <tr>
+                                <th colspan="2" class="decorative_label" style="margin-bottom: 5px">NOMINEE DETAILS</th>
+                            </tr>
+                            <!-- Spacer row -->
+                            <tr><td colspan="2" style="height: 2px; padding: 0; border: none"></td></tr>
+                            <tr class="grey-row">
+                                <td><b>Name:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</b>${nomineeName}</td>
+                                <td><b>Relationship:&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;</b>${nomineeRelationship}</td>
+                            </tr>
+                        </table>
+                        <table class="rewards-table full-width centre-align-horizontal">
+                            <tr>
+                                <th colspan="5" class="decorative_label" style="margin-bottom: 5px">REWARD POINTS DETAILS</th>
+                            </tr>
+                            <!-- Spacer row -->
+                            <tr><td colspan="2" style="height: 2px; padding: 0; border: none"></td></tr>
+                            <tr class="text-bold">
+                                <td>OPENING BALANCE</td>
+                                <td>EARNED</td>
+                                <td>REDEEMED</td>
+                                <td>CLOSING BALANCE</td>
+                                <td>LAPSE IN 30 DAYS</td>
+                            </tr>
+                            <tr class="grey-row">
+                                <td>${rewardOpeningBalance}</td>
+                                <td>${rewardEarned}</td>
+                                <td>${rewardRedeemed}</td>
+                                <td>${rewardClosingBalance}</td>
+                                <td>${rewardExpireNext30Days}</td>
+                            </tr>
+                        </table>
+                </td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+</body>
+</html>

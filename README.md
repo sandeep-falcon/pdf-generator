@@ -26,6 +26,8 @@ folder next to it. The converter is a small Java command-line tool built on
 - **One command:** `.\pdf <document>` finds the template, builds the converter if needed, writes the PDF and
   opens it.
 - **Fonts without setup:** every `.ttf`/`.otf` file in `templates/assets/fonts` is registered automatically.
+- **Watch mode:** `.\pdf <document> -Watch` keeps running and writes the PDF again every time you save the
+  HTML or a file in `assets`.
 - **PDF inspection:** list the fonts, image count and text of each page, without opening a viewer.
 - **All at once:** `.\pdf -All` converts every template in one run, which is handy after a CSS or
   font change.
@@ -79,6 +81,8 @@ Use `.\pdf` on Windows and `./pdf` on macOS/Linux. The flags are the same on bot
 | `.\pdf invoice -NoOpen` | Converts without opening the PDF afterwards |
 | `.\pdf invoice -NoOpen -Inspect` | Also prints each page's fonts and image count |
 | `.\pdf invoice -NoOpen -Text` | Same as `-Inspect`, plus the text of each page |
+| `.\pdf invoice -Watch` | Converts, opens the PDF, then converts again on every save until you press Ctrl+C (see [Watch for changes](#watch-for-changes)) |
+| `.\pdf invoice -Watch -Inspect` | Same, and prints each page's fonts and image count after every conversion |
 | `.\pdf -All` | Converts every document in `templates\` and opens none. Add `-Inspect` or `-Text` to check each one |
 
 With `-All`, a document that fails (or whose PDF is open in a viewer that locks it) is skipped, and the
@@ -93,9 +97,51 @@ names, and exits with `1` if any failed.
 4. Writes the PDF to `output\<name>.pdf`.
 5. With `-Inspect` or `-Text`, prints what the PDF contains (see [Inspect a PDF](#inspect-a-pdf)).
 6. Opens the PDF.
+7. With `-Watch`, keeps running and converts again on every change (see [Watch for changes](#watch-for-changes)).
 
 The logic lives in [`scripts/pdf.ps1`](scripts/pdf.ps1). [`pdf.cmd`](pdf.cmd) runs it, so it works even
 where PowerShell scripts are blocked. On macOS/Linux the logic lives in the [`pdf`](pdf) shell script.
+
+### Watch for changes
+
+`-Watch` saves you from running the command after every edit:
+
+```powershell
+.\pdf kvb_retail_honour_end_page -Watch          # macOS/Linux: ./pdf kvb_retail_honour_end_page -Watch
+```
+
+The command converts the document and opens the PDF as usual, then keeps running. Each time you save the
+HTML file or any file under the `assets` folder next to it, including fonts, it writes the PDF again,
+about a second after the save:
+
+```
+Watching D:\...\templates\kvb_retail_honour_end_page.html and D:\...\templates\assets for changes. Press Ctrl+C to stop.
+12:02:10 Changed: kvb_retail_honour_end_page.html
+12:02:10 PDF created: D:\...\output\kvb_retail_honour_end_page.pdf
+```
+
+- **Rebuild triggers:** the HTML file and every file in `assets` and its subfolders. An image that only
+  another template uses also triggers a rebuild, which is harmless. Other `.html` files don't.
+- **Stopping:** press Ctrl+C. On Windows, cmd then asks `Terminate batch job (Y/N)?`; answer `Y`.
+- **Errors don't stop it:** a failed conversion prints `Conversion failed: ...`, and the next save tries again.
+- **`-Inspect` and `-Text`** print the page report after every conversion, which shows, for example, when
+  content spills onto a new page.
+- **One document only:** `-Watch` can't be combined with `-All` (exit code `2`).
+- **Java changes need a restart:** the running converter doesn't pick up changes to the Java code. Stop it
+  and run the command again.
+- Pressing Ctrl+C during a conversion can leave an incomplete PDF. The next conversion overwrites it.
+
+The PDF opens once, and later conversions only rewrite the file. How your viewer handles that matters:
+
+| Viewer | While watching |
+|--------|----------------|
+| SumatraPDF (Windows); VS Code or Kiro with a PDF preview extension (any OS) | Reloads the PDF by itself |
+| Skim (turn on *Check for file changes* in its Sync settings), Preview (macOS) | Reloads the PDF by itself |
+| Evince, Okular (Linux) | Reloads the PDF by itself |
+| Microsoft Edge, Chrome | Shows the old PDF until you press F5 |
+| Adobe Acrobat Reader | Locks the file, so every conversion fails with `being used by another process` while the PDF is open. Close it, or use one of the viewers above |
+
+Add `-NoOpen` if the PDF is already open in a viewer that reloads.
 
 ### Build manually
 
@@ -116,7 +162,13 @@ java -jar target\pdf-generator.jar templates\kvb_retail_honour_end_page.html
 
 # Writes to a path you choose
 java -jar target\pdf-generator.jar templates\invoice.html D:\somewhere\invoice.pdf
+
+# Converts again on every change until Ctrl+C, and prints the page report after each conversion
+java -jar target\pdf-generator.jar --watch templates\invoice.html --inspect
 ```
+
+The full form is `--watch <input.html> [output.pdf] [--inspect | --text]`. At start, `--watch` converts only
+if the PDF is missing or older than the HTML or an asset.
 
 ### Inspect a PDF
 
@@ -135,7 +187,7 @@ java -jar target\pdf-generator.jar --inspect output\invoice.pdf --text
 | Code | Meaning |
 |------|---------|
 | `0` | Success |
-| `1` | Conversion failed, or the PDF to inspect could not be read |
+| `1` | Conversion failed, the PDF to inspect could not be read, or the HTML to watch was not found |
 | `2` | Wrong arguments |
 
 ## Writing templates
@@ -147,7 +199,12 @@ templates/
 ├── invoice.html                         one file: HTML + CSS in <style>
 ├── kvb_corporate_consolidated_complete.html
 ├── kvb_corporate_individual.html
+├── kvb_retail_alturas_end_page.html     retail end pages: same content,
+├── kvb_retail_eternis_end_page.html     only the page 3 background image differs
 ├── kvb_retail_honour_end_page.html
+├── kvb_retail_oura_end_page.html
+├── kvb_retail_platinum_end_page.html
+├── kvb_retail_samara_end_page.html
 └── assets/
     ├── fonts/                           .ttf/.otf files, loaded automatically
     │   ├── ARIAL.TTF
@@ -193,6 +250,10 @@ Add an `@font-face` rule only if you want a browser to show the same font when y
 | `classpath:/static/...` | A Spring Boot feature; iText cannot load it | `assets/...` |
 | `url('https://...')` web fonts | Slows every conversion and fails without internet | A file in `assets/fonts` |
 
+The KVB retail end pages are the exception: they keep the production rule
+`src: local('Arial'), url('https://fonts.cdnfonts.com/...')`. `local('Arial')` matches the font from
+`assets/fonts`, so they still convert cleanly.
+
 ### HTML and CSS guidelines
 
 pdfHTML has its own layout engine and does not run a browser.
@@ -235,6 +296,7 @@ pdf-generator/
 ├── src/
 │   ├── main/java/dev/pdfgenerator/
 │   │   ├── App.java                Command-line entry point
+│   │   ├── DocumentWatcher.java    Converts again when the HTML or its assets change (--watch)
 │   │   ├── HtmlToPdfConverter.java HTML to PDF conversion with iText pdfHTML
 │   │   └── PdfInspector.java       Reads a PDF back: pages, fonts, images, text (--inspect)
 │   ├── main/resources/
@@ -252,6 +314,8 @@ pdf-generator/
 | Command not found from another folder | `.\pdf` only works inside the project folder | Use the full path: `d:\LEARNING\pdf-generator\pdf.cmd <document>` |
 | You don't know the document name | - | Run `.\pdf` on its own to list the documents in `templates\` |
 | The command asks you to close the PDF | A viewer that locks files (such as Adobe Reader) has the PDF open | Close the PDF and run the command again |
+| `Conversion failed: ... being used by another process` while watching | A viewer that locks files has the PDF open | Close it; the next save converts again. Use a viewer that doesn't lock files ([Watch for changes](#watch-for-changes)) |
+| The PDF doesn't change while watching | The viewer doesn't reload files, or the saved file is outside the HTML file and its `assets` folder | Press F5 in Edge or Chrome, or switch viewer. Check that the console printed `Changed:` |
 | `.\pdf` fails on macOS/Linux | The shell reads `.\pdf` as `.pdf` | Use `./pdf` |
 | `permission denied` on macOS/Linux | The script is not executable | Run `chmod +x pdf` once |
 | Italic text prints upright | The italic font file is missing | Add the italic file (for Arial, `ARIALI.TTF`) to `assets/fonts` |
