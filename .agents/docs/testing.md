@@ -22,7 +22,7 @@ the job; [pdf-verification](../skills/pdf-verification/SKILL.md) still decides w
 | `HtmlToPdfConverterTest` | Simple HTML + nested output folders; `templates/invoice.html` (text, `Page 1 of 1` footer, logo XObject, Arial); fonts from an `assets/fonts` folder next to the HTML; missing HTML; refusing to overwrite the input. |
 | `PdfInspectorTest` | Invoice report (1 page, Arial, ≥ 1 image, no text unless asked); subset prefix removed; per-page text on a 2-page document; missing PDF. |
 | `AppTest` | `defaultOutputFor`; writing to the default output folder; exit codes; `--inspect` output, `--text`, and its error exit codes; `parseWatch` forms, `--watch` exit codes 1/2, and `watcherFor` converting a real edit and printing the report. |
-| `DocumentWatcherTest` | Rebuild on the second poll after an HTML, image, new-font or deleted-asset change; other `.html` and files outside `assets` ignored; `Changed:` lists at most 3; conversion and report failures print once and watching goes on; edit during a conversion rebuilds again; a PDF inside `assets` doesn't retrigger; `start()` converts only for a missing or older PDF; `run()` returns when interrupted. |
+| `DocumentWatcherTest` | Rebuild on the second poll after an HTML, image, new-font or deleted-asset change; other `.html` and files outside `assets` ignored; `Changed:` lists at most 3; conversion and report failures print once and watching goes on; the report runs after every conversion; a deleted HTML fails once and rebuilds when restored; edit during a conversion rebuilds again; a PDF inside `assets` doesn't retrigger; `start()` converts only for a missing or older PDF and names only the HTML when there is no `assets` folder; `run()` returns when interrupted. |
 
 ## Patterns to copy
 

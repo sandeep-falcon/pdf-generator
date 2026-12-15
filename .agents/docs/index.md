@@ -12,7 +12,8 @@ them in, and locally they print as literal text.
 
 ## Commands
 
-Run from the repo root `d:\LEARNING\pdf-generator`.
+Run from the repo root `d:\LEARNING\pdf-generator`. On macOS and Linux use `./pdf` and `./mvnw`
+with the same flags.
 
 | Goal | Command |
 |------|---------|
@@ -44,7 +45,7 @@ Agent shells hang on these commands unless stdin is closed. See
 | [architecture.md](architecture.md) | Components, design decisions and why, licence |
 | [data-flow.md](data-flow.md) | Step-by-step path from `.\pdf` to the PDF, every failure and its message |
 | [java-converter.md](java-converter.md) | Java classes, their contracts, where to add features |
-| [cli-and-scripts.md](cli-and-scripts.md) | CLI arguments, exit codes, `pdf.ps1` internals, agent-shell tips |
+| [cli-and-scripts.md](cli-and-scripts.md) | CLI arguments, exit codes, `pdf.ps1` and `pdf` internals, agent-shell tips |
 | [html-templates.md](html-templates.md) | Template anatomy, template and asset catalogue, FreeMarker rule |
 | [styling.md](styling.md) | CSS that works in pdfHTML, page setup, fonts, known pitfalls |
 | [testing.md](testing.md) | Test classes, patterns, helpers |
@@ -59,7 +60,7 @@ cases.
 |------|------------|
 | New or changed template, image or font | [html-template-development](../skills/html-template-development/SKILL.md) |
 | Layout looks wrong in the PDF | [pdf-layout-fix](../skills/pdf-layout-fix/SKILL.md) |
-| Java, CLI or `pdf.ps1` change | [java-converter-change](../skills/java-converter-change/SKILL.md) |
+| Java, CLI, `pdf.ps1` or `pdf` change | [java-converter-change](../skills/java-converter-change/SKILL.md) |
 | Check a PDF | [pdf-verification](../skills/pdf-verification/SKILL.md) |
 | Upgrade iText or other dependencies | [architecture.md#dependency-pinning](architecture.md#dependency-pinning), then java-converter-change |
 | Change logging | [java-converter.md#logging](java-converter.md#logging) |

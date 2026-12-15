@@ -202,6 +202,7 @@ templates/
 ├── kvb_retail_alturas_end_page.html     retail end pages: same content,
 ├── kvb_retail_eternis_end_page.html     only the page 3 background image differs
 ├── kvb_retail_honour_end_page.html
+├── kvb_retail_honour_statement.html     retail statement (the pages before the end pages)
 ├── kvb_retail_oura_end_page.html
 ├── kvb_retail_platinum_end_page.html
 ├── kvb_retail_samara_end_page.html

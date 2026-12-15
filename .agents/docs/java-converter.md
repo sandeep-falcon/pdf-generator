@@ -96,7 +96,7 @@ a rebuild (the staleness check in `pdf.ps1` covers `src/main/**`).
 |---------|-----------|-------|
 | Converter option (page size, default CSS, custom resource retriever, media type) | `HtmlToPdfConverter.convert`, on `ConverterProperties` before `convertToPdf` | Add a constructor or overload; keep `convert(Path, Path)` behaviour unchanged. |
 | New font rules | `fontProviderWith` | Keep loading from bytes. |
-| New CLI flag or mode | `App.run(String[], Path, PrintStream)` + `printUsage` | Reuse exit codes 0/1/2. Then add the switch to `pdf.ps1`. |
+| New CLI flag or mode | `App.run(String[], Path, PrintStream)` + `printUsage` | Reuse exit codes 0/1/2. Then add the switch to `pdf.ps1` and `pdf`. |
 | What triggers a watch rebuild, or its timing | `DocumentWatcher.snapshot` / `POLL_INTERVAL` | Test with `poll()`/`start()` directly, no sleeps ([testing.md#patterns-to-copy](testing.md#patterns-to-copy)). |
 | More inspection data | `PdfInspector.PageInfo` + `App.formatReport` | Keep one line per page. |
 | New dependency | `pom.xml` | Check the shade plugin still builds; iText modules go in the pinned list ([architecture.md#dependency-pinning](architecture.md#dependency-pinning)). |

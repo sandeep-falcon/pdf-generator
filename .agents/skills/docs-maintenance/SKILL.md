@@ -36,7 +36,8 @@ Last step of every task. Do it yourself, in the same change, without asking the 
 | New layout pitfall or fix found | new row in [styling.md#known-pitfalls](../../docs/styling.md#known-pitfalls) (next `P` number, status verified/documented); symptom row in [pdf-layout-fix](../pdf-layout-fix/SKILL.md) if it is common |
 | CSS behaviour learned (works / doesn't) | [styling.md](../../docs/styling.md) matching section |
 | New or changed CLI flag, output format, exit code | [cli-and-scripts.md](../../docs/cli-and-scripts.md), [data-flow.md](../../docs/data-flow.md) (sequence, failure paths), `README.md`, [java-converter.md#app](../../docs/java-converter.md#app) |
-| `pdf.ps1` or `pdf.cmd` change | [cli-and-scripts.md](../../docs/cli-and-scripts.md) function table and steps, data-flow.md, `README.md` |
+| `pdf.ps1`, `pdf.cmd` or `pdf` change | [cli-and-scripts.md](../../docs/cli-and-scripts.md) function table, steps and the `pdf` section, data-flow.md, `README.md` |
+| CI workflow change (`.github/workflows/build.yml`) | [testing.md#ci](../../docs/testing.md#ci) |
 | New class or public method, changed contract | [java-converter.md](../../docs/java-converter.md), components table in [architecture.md](../../docs/architecture.md#components), `README.md` project layout |
 | Design decision added or changed | [architecture.md#design-decisions](../../docs/architecture.md#design-decisions) |
 | Dependency or plugin version bump | versions table in [index.md](../../docs/index.md#versions), [architecture.md#dependency-pinning](../../docs/architecture.md#dependency-pinning) if iText, `README.md` version table |

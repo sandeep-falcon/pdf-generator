@@ -30,9 +30,9 @@ flowchart LR
 | Component | File | Responsibility |
 |-----------|------|----------------|
 | One-step command | `pdf.cmd` | Runs `scripts\pdf.ps1` with `-ExecutionPolicy Bypass` and passes all arguments through. |
-| Orchestration script | `scripts/pdf.ps1` | Resolves the document, finds Java, rebuilds the jar when stale, converts, inspects, opens the PDF. |
+| Orchestration script | `scripts/pdf.ps1` | Resolves the document (or every template with `-All`), finds Java, rebuilds the jar when stale, converts, inspects, opens the PDF, and hands over to `--watch` with `-Watch`. |
 | macOS/Linux command | `pdf` | POSIX `sh` port of `pdf.ps1` for `./pdf <name>` ([details](cli-and-scripts.md#pdf-macos-and-linux)). |
-| CLI entry point | `src/main/java/.../App.java` | Parses arguments, picks convert or `--inspect` mode, maps results to exit codes. |
+| CLI entry point | `src/main/java/.../App.java` | Parses arguments, picks convert, `--inspect` or `--watch` mode, maps results to exit codes. |
 | Converter | `src/main/java/.../HtmlToPdfConverter.java` | Configures pdfHTML (base URI, fonts) and writes the PDF. |
 | Inspector | `src/main/java/.../PdfInspector.java` | Reads a PDF back and reports pages, fonts, images, text. |
 | Watcher | `src/main/java/.../DocumentWatcher.java` | `--watch`: polls the HTML and its `assets/` folder and converts again after each change. |
