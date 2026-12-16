@@ -58,8 +58,8 @@ Notes:
   printed as text, its one `<tr>` holds all branches' `<td>`s. Removing the `<#list>` block removes both
   warnings (tested on `kvb_corporate_individual`). Production renders the list first. Treat them as the baseline, not as errors.
 - The corporate siblings share the same final pages: page 3 has the interest tables and the joining/annual
-  fee table, page 4 has the EMI table, grievance officer table and `.gst-signature-row` in one
-  `.static-info-container`. They differ only in the individual file's CIF/EMAIL lines and its
+  fee table, page 4 has the grievance officer table and `.gst-signature-row` in one
+  `.static-info-container` (no EMI conversion table; that table is only on the retail end pages). They differ only in the individual file's CIF/EMAIL lines and its
   5-column reward table (`.reward-list-table`, adds `${rewardExpireNext30Days}`).
 - The six retail end pages are copies of Honour that differ only in the page 3 background `<img>`;
   pages 1 and 2 render pixel-identical. Make a change in Honour, then copy it to the others.
